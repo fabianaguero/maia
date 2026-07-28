@@ -20,7 +20,8 @@
     "test": "vitest --config vitest.config.ts",
     "test:run": "vitest run --config vitest.config.ts",
     "coverage": "vitest run --config vitest.config.ts --coverage",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "bundle:linux": "tauri build --bundles deb"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

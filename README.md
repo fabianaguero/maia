@@ -188,6 +188,18 @@ cd desktop
 npm run tauri dev
 ```
 
+### Standalone Linux installer
+
+Release packages include the Python analyzer and do not require a cloned repository or a Python
+installation on the destination machine:
+
+```bash
+cd desktop
+npm run bundle:linux
+```
+
+See [docs/distribution.md](docs/distribution.md) for output paths and release verification.
+
 ### First Contributor Map
 
 If you are new to the repository, start from the layer you actually want to change:

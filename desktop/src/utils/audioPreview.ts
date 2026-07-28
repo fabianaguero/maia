@@ -34,19 +34,16 @@ export async function resolvePreviewAudioUrl(path: string): Promise<string> {
     return path;
   }
 
-  const nativeUrl = convertFileSrc(path);
-
   try {
-    const response = await fetch(nativeUrl, { method: "HEAD" });
-    if (response.ok) {
-      return nativeUrl;
-    }
-  } catch {
-    // Tauri asset protocol can reject app-data paths depending on runtime scope.
+    const base64 = await readAudioBytes(path);
+    return decodeBase64ToBlobUrl(base64, inferAudioMimeType(path));
+  } catch (error) {
+    // Some installations cannot read paths outside the configured command scope.
+    // Keep the asset protocol as a fallback, but do not use a HEAD response as
+    // proof that WebKit can decode and stream the media body.
+    console.warn("Native audio byte read failed; using the asset URL fallback", error);
+    return convertFileSrc(path);
   }
-
-  const base64 = await readAudioBytes(path);
-  return decodeBase64ToBlobUrl(base64, inferAudioMimeType(path));
 }
 
 export function revokePreviewAudioUrl(url: string | null): void {

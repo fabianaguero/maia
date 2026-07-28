@@ -13,7 +13,7 @@ import type {
   StreamSessionPollResult,
   StreamSessionRecord,
 } from "../types/monitor";
-import { importMockRepository, listMockRepositories, pollMockLogStream } from "./mockRepositories";
+import { importMockRepository, listMockRepositories } from "./mockRepositories";
 
 export async function listRepositories(): Promise<RepositoryAnalysis[]> {
   return invokeOrFallback("list_repositories", undefined, () => listMockRepositories());
@@ -115,12 +115,11 @@ export async function pollLogStream(
 ): Promise<LiveLogStreamUpdate> {
   log.trace("pollLogStream path=%s cursor=%s maxBytes=%s", sourcePath, cursor, maxBytes);
   try {
-    const result = await invokeOrFallback(
+    const result = await invokeOrFallback<LiveLogStreamUpdate>(
       "poll_log_stream",
       { sourcePath, cursor, maxBytes },
       () => {
-        log.debug("pollLogStream fallback to mock");
-        return pollMockLogStream(sourcePath, cursor, maxBytes);
+        throw new Error("Live stream monitoring requires the native desktop shell.");
       },
     );
     log.debug(

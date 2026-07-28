@@ -73,6 +73,48 @@ def test_cli_analyze_ok_response_returns_zero(monkeypatch, capsys):
     assert payload["payload"]["hello"] == "world"
 
 
+def test_cli_serve_processes_multiple_requests_without_exiting(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["maia_analyzer.cli", "serve"])
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(
+            "\n".join(
+                [
+                    json.dumps(
+                        {
+                            "contractVersion": "1.0",
+                            "requestId": "r1",
+                            "action": "health",
+                            "payload": {},
+                        }
+                    ),
+                    "{bad json",
+                    json.dumps(
+                        {
+                            "contractVersion": "1.0",
+                            "requestId": "r2",
+                            "action": "health",
+                            "payload": {},
+                        }
+                    ),
+                ]
+            )
+        ),
+    )
+
+    exit_code = cli.main()
+
+    responses = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert exit_code == 0
+    assert [response["requestId"] for response in responses] == [
+        "r1",
+        "stdin-invalid-json",
+        "r2",
+    ]
+    assert responses[1]["error"]["code"] == "invalid_json"
+
+
 def test_cli_export_stems_disabled(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(
         sys,

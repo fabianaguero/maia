@@ -21,6 +21,7 @@ dependencies = [
 	# "torch>=2.4.0",
 	"lameenc>=1.7.0",
 	"scikit-learn>=1.4.0",
+	"river>=0.22,<1",
 ]
 
 [project.optional-dependencies]
@@ -93,6 +94,8 @@ module = [
   "numpy",
   "sklearn",
   "sklearn.*",
+  "river",
+  "river.*",
 ]
 ignore_missing_imports = true
 

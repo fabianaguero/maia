@@ -9,8 +9,8 @@ use std::fs;
 use std::hash::{Hash, Hasher};
 use std::io::{BufRead, BufReader, ErrorKind, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
-use std::sync::{Arc, Mutex};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager, State};
 
@@ -376,6 +376,7 @@ struct LiveLogStreamUpdate {
     sonification_cues: Vec<LiveLogCue>,
     parsed_lines: Vec<String>,
     warnings: Vec<String>,
+    adaptive_signal: Option<Value>,
 }
 
 // ---------------------------------------------------------------------------
@@ -640,6 +641,7 @@ fn waiting_stream_poll_result(
         sonification_cues: Vec::new(),
         parsed_lines: Vec::new(),
         warnings,
+        adaptive_signal: None,
     }
 }
 
@@ -676,7 +678,9 @@ fn analyze_stream_chunk(
             "options": {
                 "inferCodeSuggestedBpm": true,
                 "logTailChunk": chunk,
-                "logTailLiveMode": true
+                "logTailLiveMode": true,
+                "streamSessionId": session.session_id,
+                "streamAdapterKind": session.adapter_kind
             }
         }
     });
@@ -719,6 +723,7 @@ fn analyze_stream_chunk(
         sonification_cues: cues,
         parsed_lines,
         warnings: merged_warnings,
+        adaptive_signal: metrics.get("adaptiveSignal").cloned(),
     })
 }
 
@@ -1405,6 +1410,7 @@ struct StreamSessionPollResult {
     sonification_cues: Vec<LiveLogCue>,
     parsed_lines: Vec<String>,
     warnings: Vec<String>,
+    adaptive_signal: Option<Value>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -1726,7 +1732,7 @@ enum NativePickerKind {
 #[tauri::command]
 fn bootstrap_manifest(app_handle: AppHandle) -> Result<BootstrapManifest, String> {
     let repo_root = repo_root();
-    let analyzer_python = analyzer_python(&repo_root);
+    let analyzer_entrypoint = analyzer_entrypoint_label(&repo_root);
     let database_path = database_path(&app_handle)?;
     let music_style_catalog = load_music_style_catalog(&repo_root);
     let music_style_config_path = music_style_config_path(&repo_root);
@@ -1737,7 +1743,7 @@ fn bootstrap_manifest(app_handle: AppHandle) -> Result<BootstrapManifest, String
         app_name: "Maia".to_string(),
         contract_version: CONTRACT_VERSION.to_string(),
         repo_root: repo_root.display().to_string(),
-        analyzer_entrypoint: format!("{analyzer_python} -m maia_analyzer.cli"),
+        analyzer_entrypoint,
         contracts_dir: repo_root.join("contracts").display().to_string(),
         database_schema: repo_root.join("database/schema.sql").display().to_string(),
         database_path: database_path.display().to_string(),
@@ -1828,6 +1834,7 @@ fn poll_log_stream(
             sonification_cues: Vec::new(),
             parsed_lines: Vec::new(),
             warnings,
+            adaptive_signal: None,
         });
     }
 
@@ -1847,7 +1854,9 @@ fn poll_log_stream(
                 "logTailChunk": chunk,
                 "logTailFromOffset": from_offset,
                 "logTailToOffset": to_offset,
-                "logTailLiveMode": true
+                "logTailLiveMode": true,
+                "streamSessionId": resolved_path,
+                "streamAdapterKind": "file"
             }
         }
     });
@@ -1897,6 +1906,7 @@ fn poll_log_stream(
         sonification_cues: cues,
         parsed_lines,
         warnings,
+        adaptive_signal: metrics.get("adaptiveSignal").cloned(),
     })
 }
 
@@ -3288,16 +3298,11 @@ fn export_composition_stems(
         .map_err(|e| format!("Failed to serialize stems payload: {e}"))?;
 
     let repo_root = repo_root();
-    let python_bin = analyzer_python(&repo_root);
-    let analyzer_src = repo_root.join("analyzer/src");
-
-    let mut child = Command::new(python_bin)
-        .arg("-m")
-        .arg("maia_analyzer.cli")
+    let mut command = analyzer_command(&repo_root);
+    let mut child = command
         .arg("export-stems")
         .arg("--dest-dir")
         .arg(&dest_dir)
-        .env("PYTHONPATH", analyzer_src.to_string_lossy().as_ref())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -3346,55 +3351,89 @@ fn export_composition_file(source_path: String, dest_path: String) -> Result<Str
 
 fn execute_analyzer_request(request: &Value) -> Result<Value, String> {
     eprintln!("[MAIA:Debug] execute_analyzer_request: action={:?}", request.get("action"));
-    let repo_root = repo_root();
-    let analyzer_src = repo_root.join("analyzer/src");
-    let python_bin = analyzer_python(&repo_root);
+    static ANALYZER_CLIENT: OnceLock<Mutex<Option<AnalyzerClient>>> = OnceLock::new();
+    let client_slot = ANALYZER_CLIENT.get_or_init(|| Mutex::new(None));
+    let mut client_guard =
+        client_slot.lock().map_err(|error| format!("Analyzer client lock failed: {error}"))?;
 
-    let mut child = Command::new(python_bin)
-        .arg("-m")
-        .arg("maia_analyzer.cli")
-        .arg("analyze")
-        .current_dir(&repo_root)
-        .env("PYTHONPATH", merged_pythonpath(&analyzer_src))
+    if client_guard.is_none() {
+        *client_guard = Some(spawn_analyzer_client()?);
+    }
+
+    let request_json =
+        serde_json::to_string(request).map_err(|error| format!("Invalid request JSON: {error}"))?;
+    let first_attempt = client_guard
+        .as_mut()
+        .ok_or_else(|| "Analyzer client is unavailable.".to_string())?
+        .request(&request_json);
+
+    match first_attempt {
+        Ok(response) => Ok(response),
+        Err(first_error) => {
+            if let Some(client) = client_guard.as_mut() {
+                let _ = client.child.kill();
+            }
+            let mut restarted = spawn_analyzer_client()?;
+            let response = restarted.request(&request_json).map_err(|retry_error| {
+                format!("Analyzer request failed ({first_error}); restart failed ({retry_error})")
+            })?;
+            *client_guard = Some(restarted);
+            Ok(response)
+        }
+    }
+}
+
+struct AnalyzerClient {
+    child: Child,
+    stdin: ChildStdin,
+    stdout: BufReader<ChildStdout>,
+}
+
+impl AnalyzerClient {
+    fn request(&mut self, request_json: &str) -> Result<Value, String> {
+        self.stdin
+            .write_all(request_json.as_bytes())
+            .and_then(|_| self.stdin.write_all(b"\n"))
+            .and_then(|_| self.stdin.flush())
+            .map_err(|error| format!("Failed to write analyzer request: {error}"))?;
+
+        let mut response_line = String::new();
+        let read = self
+            .stdout
+            .read_line(&mut response_line)
+            .map_err(|error| format!("Failed to read analyzer response: {error}"))?;
+        if read == 0 {
+            return Err("Analyzer closed its response stream.".to_string());
+        }
+
+        serde_json::from_str(response_line.trim())
+            .map_err(|error| format!("Analyzer returned invalid JSON: {error}"))
+    }
+}
+
+fn spawn_analyzer_client() -> Result<AnalyzerClient, String> {
+    let repo_root = repo_root();
+    let mut command = analyzer_command(&repo_root);
+    let mut child = command
+        .arg("serve")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|error| format!("Failed to start analyzer: {error}"))?;
-
-    let request_json =
-        serde_json::to_string(request).map_err(|error| format!("Invalid request JSON: {error}"))?;
-
-    if let Some(stdin) = child.stdin.as_mut() {
-        stdin
-            .write_all(request_json.as_bytes())
-            .map_err(|error| format!("Failed to write request to analyzer stdin: {error}"))?;
-    } else {
-        return Err("Analyzer stdin is unavailable.".to_string());
-    }
-
-    let output = child
-        .wait_with_output()
-        .map_err(|error| format!("Failed to wait for analyzer output: {error}"))?;
-
-    let stdout = String::from_utf8(output.stdout)
-        .map_err(|error| format!("Analyzer stdout was not valid UTF-8: {error}"))?;
-
-    match serde_json::from_str::<Value>(&stdout) {
-        Ok(value) => Ok(value),
-        Err(error) => {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            let message = stderr.trim();
-
-            if !output.status.success() && !message.is_empty() {
-                Err(message.to_string())
-            } else if !output.status.success() {
-                Err(format!("Analyzer exited with status {}", output.status))
-            } else {
-                Err(format!("Analyzer returned invalid JSON: {error}"))
-            }
+    let stdin = child.stdin.take().ok_or_else(|| "Analyzer stdin is unavailable.".to_string())?;
+    let stdout =
+        child.stdout.take().ok_or_else(|| "Analyzer stdout is unavailable.".to_string())?;
+    let stderr =
+        child.stderr.take().ok_or_else(|| "Analyzer stderr is unavailable.".to_string())?;
+    std::thread::spawn(move || {
+        let reader = BufReader::new(stderr);
+        for line in reader.lines().map_while(Result::ok) {
+            eprintln!("[MAIA:Analyzer] {line}");
         }
-    }
+    });
+
+    Ok(AnalyzerClient { child, stdin, stdout: BufReader::new(stdout) })
 }
 
 fn repo_root() -> PathBuf {
@@ -4549,6 +4588,40 @@ fn analyzer_python(repo_root: &Path) -> String {
     } else {
         "python3".to_string()
     }
+}
+
+fn packaged_analyzer_path() -> Option<PathBuf> {
+    if let Ok(configured) = env::var("MAIA_ANALYZER_BIN") {
+        let configured = PathBuf::from(configured);
+        if configured.is_file() {
+            return Some(configured);
+        }
+    }
+
+    let executable_name =
+        if cfg!(target_os = "windows") { "maia-analyzer.exe" } else { "maia-analyzer" };
+    env::current_exe()
+        .ok()
+        .and_then(|path| path.parent().map(|parent| parent.join(executable_name)))
+        .filter(|path| path.is_file())
+}
+
+fn analyzer_command(repo_root: &Path) -> Command {
+    if let Some(sidecar) = packaged_analyzer_path() {
+        return Command::new(sidecar);
+    }
+
+    let analyzer_src = repo_root.join("analyzer/src");
+    let mut command = Command::new(analyzer_python(repo_root));
+    command.arg("-m").arg("maia_analyzer.cli").env("PYTHONPATH", merged_pythonpath(&analyzer_src));
+    command
+}
+
+fn analyzer_entrypoint_label(repo_root: &Path) -> String {
+    packaged_analyzer_path().map_or_else(
+        || format!("{} -m maia_analyzer.cli", analyzer_python(repo_root)),
+        |path| path.display().to_string(),
+    )
 }
 
 fn pick_native_path(

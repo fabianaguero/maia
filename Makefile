@@ -1,7 +1,8 @@
 .PHONY: format format-python format-desktop format-site format-rust \
 	quality quality-strict quality-pre-commit quality-pre-push quality-python \
 	quality-python-strict quality-desktop quality-desktop-strict quality-site \
-	quality-site-strict quality-rust quality-shell hooks-install
+	quality-site-strict quality-rust quality-shell hooks-install \
+	test test-python test-desktop
 
 PYTHON ?= $(if $(wildcard analyzer/.venv/bin/python),analyzer/.venv/bin/python,python3)
 BLACK_CONFIG := analyzer/pyproject.toml
@@ -30,7 +31,15 @@ quality-strict: quality-python-strict quality-desktop-strict quality-site-strict
 
 quality-pre-commit: quality
 
-quality-pre-push: quality-strict
+quality-pre-push: quality-strict test
+
+test: test-python test-desktop
+
+test-python:
+	$(PYTHON) -m pytest analyzer/tests -q
+
+test-desktop:
+	cd desktop && npm run test:run
 
 quality-python:
 	$(PYTHON) -m ruff check --config $(BLACK_CONFIG) $(PYTHON_STYLE_FILES)
