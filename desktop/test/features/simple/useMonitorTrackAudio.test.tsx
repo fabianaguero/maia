@@ -229,7 +229,10 @@ describe("useMonitorTrackAudio", () => {
       expect(audioInstances[0]?.play).toHaveBeenCalledTimes(1);
     });
 
-    expect(ensureBackgroundGraph).not.toHaveBeenCalled();
+    expect(ensureBackgroundGraph).toHaveBeenCalledWith(
+      audioInstances[0] as unknown as HTMLAudioElement,
+      audioContext,
+    );
     expect(result.current.backgroundAudioRef.current).toBe(
       audioInstances[0] as unknown as HTMLAudioElement,
     );

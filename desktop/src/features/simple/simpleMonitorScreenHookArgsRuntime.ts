@@ -51,14 +51,17 @@ export function buildSimpleMonitorActiveHookArgs(input: {
   isConsoleExpanded: boolean;
   onToggleConsole?: () => void;
   onRefresh: () => void;
-  onSimulateLog: () => void;
   onResumeAudio: () => Promise<void> | void;
   deckRuntime: SimpleMonitorDeckRuntimeSlice;
   audioStatus: AudioContextState;
+  nowMs: number;
 }) {
   return {
     isMonitorActive: input.isMonitorActive,
     isConnectingMonitor: input.screenMeta.isConnectingMonitor,
+    hasRecentInput:
+      input.deckRuntime.lastInputAtMs !== null &&
+      input.nowMs - input.deckRuntime.lastInputAtMs <= 2_500,
     monitorSourceTitle: input.screenMeta.monitorSourceTitle,
     monitorSourcePath: input.screenMeta.monitorSourcePath,
     isAnomalyFilterActive: input.isAnomalyFilterActive,
@@ -70,7 +73,6 @@ export function buildSimpleMonitorActiveHookArgs(input: {
     isConsoleExpanded: input.isConsoleExpanded,
     onToggleConsole: input.onToggleConsole,
     onRefresh: input.onRefresh,
-    onSimulateLog: input.onSimulateLog,
     terminalLinesRef: input.deckRuntime.terminalLinesRef,
     onTerminalScroll: input.deckRuntime.onTerminalScroll,
     liveLines: input.deckRuntime.liveLines,

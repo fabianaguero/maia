@@ -164,13 +164,13 @@ describe("monitorDeckMainCanvas", () => {
     expect(context.clearRect).toHaveBeenCalledWith(0, 0, 800, 240);
     expect(drawTrackEnergyBand).not.toHaveBeenCalled();
     expect(drawPhraseRibbon).not.toHaveBeenCalled();
-    expect(drawSingleSidedWaveform).toHaveBeenCalledTimes(2);
+    expect(drawSingleSidedWaveform).toHaveBeenCalledTimes(1);
     expect(drawRekordboxWaveformBars).toHaveBeenCalledTimes(2);
     expect(drawQuantizedLogBlocks).not.toHaveBeenCalled();
     expect(drawDeckBurstRegions).toHaveBeenCalledTimes(1);
     expect(drawAnomalyWash).toHaveBeenCalledTimes(1);
     expect(drawSelectedMarkerBeam).toHaveBeenCalledTimes(1);
-    expect(drawWaveContour).toHaveBeenCalledTimes(2);
+    expect(drawWaveContour).toHaveBeenCalledTimes(1);
     expect(buildMonitorDeckMainCanvasState).toHaveBeenCalledWith({
       stageWidth: 800,
       stageHeight: 240,

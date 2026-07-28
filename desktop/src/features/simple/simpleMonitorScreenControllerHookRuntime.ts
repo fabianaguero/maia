@@ -177,7 +177,6 @@ export function buildSimpleMonitorScreenControllerHookInteractiveArgs(
   >,
 ) {
   return {
-    onSimulateLog: input.deckRuntime.simulateLog,
     isAnomalyFilterActive: input.anomalyFilter.isAnomalyFilterActive,
     onToggleAnomalyFilter: input.anomalyFilter.handleToggleAnomalyFilter,
     onClearAnomalyFilter: input.anomalyFilter.handleClearAnomalyFilter,

@@ -19,7 +19,7 @@ describe("monitorLiveStreamIdleMotionControllerRuntime", () => {
     expect(result).toBeNull();
   });
 
-  it("builds the next idle buffer once the stream is idle long enough", () => {
+  it("does not synthesize a signal after the stream becomes idle", () => {
     const previous = createMonitorSignalBuffer();
     const result = buildMonitorLiveStreamIdleMotionTickState({
       nowMs: 2000,
@@ -31,7 +31,7 @@ describe("monitorLiveStreamIdleMotionControllerRuntime", () => {
       previous,
     });
 
-    expect(result).not.toBeNull();
-    expect(result?.[60]?.val).not.toBe(previous[60]?.val);
+    expect(result).toBeNull();
+    expect(previous[60]?.val).toBe(0);
   });
 });

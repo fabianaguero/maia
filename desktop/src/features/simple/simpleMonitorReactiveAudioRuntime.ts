@@ -13,7 +13,10 @@ export function applyMonitorReactiveAudioPlan(input: {
   audio: HTMLAudioElement;
 }): void {
   const { graph, adjustedPlan, masterVolume, audio } = input;
-  const now = graph.context.currentTime;
+  const now = Math.max(
+    graph.context.currentTime,
+    adjustedPlan.scheduledAtAudioTime ?? graph.context.currentTime,
+  );
 
   if (adjustedPlan.mode === "neutral") {
     applyNeutralMonitorReactiveAudioPlan({

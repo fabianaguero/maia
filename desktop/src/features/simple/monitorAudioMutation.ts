@@ -3,7 +3,7 @@ import type { LiveLogMarker, LiveLogStreamUpdate } from "../../types/monitor";
 export type MonitorTrackMutationInput = Pick<
   LiveLogStreamUpdate,
   "lineCount" | "anomalyCount" | "levelCounts" | "anomalyMarkers"
->;
+> & { scheduledAtAudioTime?: number };
 
 export interface MonitorTrackMutationPlan {
   mode: "neutral" | "alert";
@@ -21,6 +21,7 @@ export interface MonitorTrackMutationPlan {
   recoverAtOffsetSec: number;
   transitionSec: number;
   gateFloor: number | null;
+  scheduledAtAudioTime: number | null;
 }
 
 function clamp01(value: number): number {
@@ -89,6 +90,7 @@ export function buildMonitorTrackMutationPlan(
       recoverAtOffsetSec: 0.22,
       transitionSec: 0.18,
       gateFloor: null,
+      scheduledAtAudioTime: update.scheduledAtAudioTime ?? null,
     };
   }
 
@@ -122,5 +124,6 @@ export function buildMonitorTrackMutationPlan(
     recoverAtOffsetSec: 2.6 + burstFactor * 1.8,
     transitionSec: sustainedBurst ? 0.38 : 0.26,
     gateFloor,
+    scheduledAtAudioTime: update.scheduledAtAudioTime ?? null,
   };
 }

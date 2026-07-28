@@ -22,6 +22,7 @@ export function buildSimpleMonitorActiveViewSections(input: {
   const deckViewModel = buildActiveMonitorDeckViewModel({
     t,
     isConnectingMonitor: props.isConnectingMonitor,
+    hasRecentInput: props.hasRecentInput,
     totalAnomalies: props.totalAnomalies,
     uptimeLabel: props.uptimeLabel,
     streamAdapterLabel: props.streamAdapterLabel,
@@ -95,7 +96,6 @@ export function buildSimpleMonitorActiveViewSections(input: {
       isAnomalyFilterActive: props.isAnomalyFilterActive,
       onClearAnomalyFilter: props.onClearAnomalyFilter,
       onRefresh: props.onRefresh,
-      onSimulateLog: props.onSimulateLog,
       terminalLinesRef: props.terminalLinesRef,
       onTerminalScroll: props.onTerminalScroll,
       liveLines: props.liveLines,

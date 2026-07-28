@@ -13,7 +13,6 @@ export interface LiveTailPanelProps {
   isAnomalyFilterActive: boolean;
   onClearAnomalyFilter: () => void;
   onRefresh: () => void;
-  onSimulateLog: () => void;
   terminalLinesRef: React.RefObject<HTMLDivElement | null>;
   onTerminalScroll: (event: React.UIEvent<HTMLDivElement>) => void;
   liveLines: MonitorLogLine[];
@@ -32,7 +31,6 @@ export function LiveTailPanel({
   isAnomalyFilterActive,
   onClearAnomalyFilter,
   onRefresh,
-  onSimulateLog,
   terminalLinesRef,
   onTerminalScroll,
   liveLines,
@@ -67,11 +65,9 @@ export function LiveTailPanel({
         visibleLinesLabel={viewModel.visibleLinesLabel}
         showClearFilter={viewModel.showClearFilter}
         refreshLabel={t.simpleMode.common.refresh}
-        simulateLabel={t.simpleMode.common.simulateData}
         showAllLabel={t.simpleMode.common.showAll}
         onToggleConsole={onToggleConsole}
         onRefresh={onRefresh}
-        onSimulateLog={onSimulateLog}
         onClearAnomalyFilter={onClearAnomalyFilter}
       />
       <div className="terminal-lines" ref={terminalLinesRef} onScroll={onTerminalScroll}>

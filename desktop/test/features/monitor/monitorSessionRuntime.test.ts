@@ -278,12 +278,27 @@ describe("monitorSessionRuntime", () => {
   });
 
   it("maps session poll results to listener updates", () => {
-    const update = mapStreamPollResultToUpdate(createPollResult(), "/logs/runtime.log");
+    const update = mapStreamPollResultToUpdate(
+      createPollResult({
+        adaptiveSignal: {
+          profile: "runtime-log",
+          activityScore: 0.7,
+          anomalyScore: 0.5,
+          modelScore: 0.4,
+          modelConfidence: 1,
+          baselineReady: true,
+          learnedWindow: true,
+          topContributors: ["volume"],
+        },
+      }),
+      "/logs/runtime.log",
+    );
 
     expect(update.sourcePath).toBe("/logs/runtime.log");
     expect(update.toOffset).toBe(128);
     expect(update.anomalyMarkers).toHaveLength(1);
     expect(update.sonificationCues).toHaveLength(1);
+    expect(update.adaptiveSignal?.activityScore).toBe(0.7);
   });
 
   it("falls back to offset zero when the stream session cursor is missing", () => {

@@ -38,7 +38,7 @@ export function normalizeSpotifyPlaylist(raw: unknown): PlaylistMetadata {
     sourceType: "spotify",
     sourceId,
     sourceName: "Spotify",
-    name: asString(playlist.name, "Untitled"),
+    name: asString(playlist.name).trim() || "Untitled",
     description: asString(playlist.description) || null,
     trackCount: asNumber(tracks.total),
     imageUrl: asString(images[0]?.url) || null,
@@ -58,7 +58,7 @@ export function normalizeSpotifyTrack(raw: unknown): RemoteTrackMetadata {
   return {
     id: normalizeTrackId("spotify", sourceId),
     sourceType: "spotify",
-    title: asString(track.name, "Untitled"),
+    title: asString(track.name).trim() || "Untitled",
     artist,
     durationSeconds: asNumber(track.duration_ms) / 1000,
     isPlayable: asBoolean(track.is_playable, true),

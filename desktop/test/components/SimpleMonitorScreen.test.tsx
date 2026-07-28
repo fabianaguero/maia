@@ -180,7 +180,7 @@ describe("SimpleMonitorScreen", () => {
       />,
     );
 
-    expect(screen.getByText(/System active/i)).toBeInTheDocument();
+    expect(screen.getByText(/Monitor active · waiting for data/i)).toBeInTheDocument();
     expect(screen.getByText(/HD waveform engine \/\/ scan active/i)).toBeInTheDocument();
   });
 });

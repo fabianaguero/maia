@@ -51,6 +51,11 @@ export function AppShell({
   const anomaliesInlineLabel = getMonitorAnomaliesInlineLabel(t);
 
   const navItems = buildShellNavItems({ t, userMode });
+  const navGroupLabels: Partial<Record<AppSection, string>> = {
+    monitor: t.simpleMode.shell.operationGroup,
+    setup: t.simpleMode.shell.configurationGroup,
+    library: t.simpleMode.shell.libraryGroup,
+  };
   const shellIcons = {
     monitor: Radio,
     connections: Cable,
@@ -128,6 +133,9 @@ export function AppShell({
 
             return (
               <div key={item.id} className="nav-item-wrapper">
+                {!isCollapsed && navGroupLabels[item.id] ? (
+                  <span className="sidebar-nav__group-label">{navGroupLabels[item.id]}</span>
+                ) : null}
                 <button
                   type="button"
                   className={`nav-item ${isActive ? "active" : ""}`}

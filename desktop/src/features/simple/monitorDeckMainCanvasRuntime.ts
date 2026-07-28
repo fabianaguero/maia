@@ -38,8 +38,8 @@ export function buildMonitorDeckMainCanvasState(
   });
   const layout = buildMonitorDeckLayout(size.width, size.height);
   const logSamples = input.logWaveOverlay.map((point) => {
-    const activity = Math.max(0, Math.min(1, (point.level - 0.1) / 0.9));
-    return Math.min(1, 0.035 + Math.pow(activity, 0.72) * 0.78 + point.heat * 0.22);
+    const activity = Math.max(0, Math.min(1, point.level));
+    return Math.min(1, Math.pow(activity, 0.62) * 0.82 + point.heat * 0.18);
   });
 
   return {

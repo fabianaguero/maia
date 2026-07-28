@@ -15,7 +15,7 @@ export function buildSimpleMonitorDeckControllerHookResultArgs(input: {
   playback: Pick<SimpleMonitorDeckPlaybackStateSlice, "trackElapsedSeconds" | "trackWaveProgress">;
   liveState: Pick<
     SimpleMonitorDeckLiveControllerResult,
-    "previewTrackId" | "toggleTrackPreview" | "liveLines" | "selectedAnomalyId" | "simulateLog"
+    "previewTrackId" | "toggleTrackPreview" | "liveLines" | "selectedAnomalyId" | "lastInputAtMs"
   >;
   presentationState: Omit<
     BuildSimpleMonitorDeckHookStateArgs,
@@ -27,7 +27,7 @@ export function buildSimpleMonitorDeckControllerHookResultArgs(input: {
     | "isMonitorActive"
     | "liveLines"
     | "selectedAnomalyId"
-    | "simulateLog"
+    | "lastInputAtMs"
     | "deckBpm"
     | "trackElapsedSeconds"
     | "trackWaveProgress"
@@ -46,7 +46,7 @@ export function buildSimpleMonitorDeckControllerHookResultArgs(input: {
     isMonitorActive: input.controllerModel.isMonitorActive,
     liveLines: input.liveState.liveLines,
     selectedAnomalyId: input.liveState.selectedAnomalyId,
-    simulateLog: input.liveState.simulateLog,
+    lastInputAtMs: input.liveState.lastInputAtMs,
     terminalLinesRef: input.presentationState.terminalLinesRef,
     onTerminalScroll: input.presentationState.onTerminalScroll,
     registerLineRef: input.presentationState.registerLineRef,

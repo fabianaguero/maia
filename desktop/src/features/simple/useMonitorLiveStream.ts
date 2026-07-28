@@ -49,7 +49,11 @@ export function useMonitorLiveStream({
     liveSuggestedBpm: stateController.liveSuggestedBpm,
     waveformAnomalies: stateController.waveformAnomalies,
     selectedAnomalyId: stateController.selectedAnomalyId,
+    lastInputAtMs:
+      [...stateController.logSignalBuffer]
+        .reverse()
+        .find((point) => point.val > 0 && typeof point.observedAtMs === "number")?.observedAtMs ??
+      null,
     setSelectedAnomalyId: stateController.setSelectedAnomalyId,
-    simulateLog: stateController.simulateLog,
   });
 }

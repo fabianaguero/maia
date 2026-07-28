@@ -169,7 +169,6 @@ describe("simpleMonitorDeckControllerHookRuntime", () => {
       liveLines: [{ id: "line-1", anomalyId: "anomaly-1" }],
       previewTrackId: "track-1",
       toggleTrackPreview: vi.fn(),
-      simulateLog: vi.fn(),
     };
 
     expect(
@@ -242,7 +241,6 @@ describe("simpleMonitorDeckControllerHookRuntime", () => {
         toggleTrackPreview: vi.fn(),
         liveLines: [{ id: "line-1", anomalyId: "anomaly-1" }],
         selectedAnomalyId: "anomaly-1",
-        simulateLog: vi.fn(),
       },
       presentationState: {
         terminalLinesRef: { current: null },

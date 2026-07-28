@@ -12,11 +12,9 @@ interface LiveTailPanelHeaderProps {
   visibleLinesLabel: string | null;
   showClearFilter: boolean;
   refreshLabel: string;
-  simulateLabel: string;
   showAllLabel: string;
   onToggleConsole?: () => void;
   onRefresh: () => void;
-  onSimulateLog: () => void;
   onClearAnomalyFilter: () => void;
 }
 
@@ -30,11 +28,9 @@ export function LiveTailPanelHeader({
   visibleLinesLabel,
   showClearFilter,
   refreshLabel,
-  simulateLabel,
   showAllLabel,
   onToggleConsole,
   onRefresh,
-  onSimulateLog,
   onClearAnomalyFilter,
 }: LiveTailPanelHeaderProps) {
   const stopHeaderPropagation = (event: MouseEvent<HTMLButtonElement>) => {
@@ -89,15 +85,6 @@ export function LiveTailPanelHeader({
           }}
         >
           {refreshLabel}
-        </button>
-        <button
-          className="btn-simulate-hd"
-          onClick={(event) => {
-            stopHeaderPropagation(event);
-            onSimulateLog();
-          }}
-        >
-          {simulateLabel}
         </button>
         {visibleLinesLabel && visibleLinesLabel !== statusBadgeLabel ? (
           <span className="terminal-control-pill">{visibleLinesLabel}</span>

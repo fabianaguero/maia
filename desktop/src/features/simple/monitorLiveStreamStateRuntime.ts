@@ -8,7 +8,6 @@ export {
   buildMonitorLiveStreamHookState,
   buildMonitorLiveStreamResetState,
 } from "./monitorLiveStreamBootstrapRuntime";
-export { buildSimulatedMonitorLogLine } from "./monitorLiveStreamSimulatedLineRuntime";
 export { sanitizeLiveLogStreamUpdate } from "./monitorLiveStreamUpdateSanitizerRuntime";
 export {
   buildWaveformAnomalyMarkers,

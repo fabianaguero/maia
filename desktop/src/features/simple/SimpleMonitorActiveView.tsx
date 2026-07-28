@@ -19,6 +19,7 @@ import { buildSimpleMonitorActiveViewSections } from "./simpleMonitorActiveViewR
 
 export interface SimpleMonitorActiveViewProps {
   isConnectingMonitor: boolean;
+  hasRecentInput: boolean;
   monitorSourceTitle: string;
   monitorSourcePath: string;
   isAnomalyFilterActive: boolean;
@@ -30,7 +31,6 @@ export interface SimpleMonitorActiveViewProps {
   isConsoleExpanded: boolean;
   onToggleConsole?: () => void;
   onRefresh: () => void;
-  onSimulateLog: () => void;
   terminalLinesRef: RefObject<HTMLDivElement | null>;
   onTerminalScroll: (event: UIEvent<HTMLDivElement>) => void;
   liveLines: MonitorLogLine[];

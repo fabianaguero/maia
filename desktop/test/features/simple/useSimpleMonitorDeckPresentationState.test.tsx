@@ -72,6 +72,9 @@ describe("useSimpleMonitorDeckPresentationState", () => {
       liveLines: [{ id: "line-1", anomalyId: "anomaly-1" }],
       selectedAnomalyId: "anomaly-1",
       onSelectAnomalyId: setSelectedAnomalyId,
+      trackWaveProgress: 0.2,
+      deckDurationSeconds: 180,
+      onWaveformClick: undefined,
     });
     expect(state.useSimpleMonitorDeckVisualState).toHaveBeenCalledWith({
       backgroundAudioRef: { current: null },

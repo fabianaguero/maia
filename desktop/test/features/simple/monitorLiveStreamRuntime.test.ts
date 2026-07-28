@@ -7,11 +7,9 @@ import type { MonitorLogLine } from "../../../src/features/simple/monitorLogPars
 import {
   advanceActiveLogSignalBuffer,
   advanceIdleLogSignalBuffer,
-  advanceSimulatedLogSignalBuffer,
   buildMonitorBootstrapLine,
   buildMonitorLiveStreamHookState,
   buildMonitorLiveStreamResetState,
-  buildSimulatedMonitorLogLine,
   buildWaveformAnomalyMarkers,
   createMonitorSignalBuffer,
   resolveInitialSelectedAnomalyId,
@@ -118,11 +116,9 @@ describe("monitorLiveStreamRuntime", () => {
   it("builds reset and hook state snapshots for the live stream hook", () => {
     const resetState = buildMonitorLiveStreamResetState();
     const setSelectedAnomalyId = () => undefined;
-    const simulateLog = () => undefined;
     const hookState = buildMonitorLiveStreamHookState({
       ...resetState,
       setSelectedAnomalyId,
-      simulateLog,
     });
 
     expect(resetState.liveLines).toEqual([]);
@@ -131,7 +127,6 @@ describe("monitorLiveStreamRuntime", () => {
     expect(resetState.liveSuggestedBpm).toBeNull();
     expect(resetState.logSignalBuffer).toHaveLength(120);
     expect(hookState.setSelectedAnomalyId).toBe(setSelectedAnomalyId);
-    expect(hookState.simulateLog).toBe(simulateLog);
     expect(hookState.logSignalBuffer).toBe(resetState.logSignalBuffer);
   });
 
@@ -308,25 +303,10 @@ describe("monitorLiveStreamRuntime", () => {
     });
 
     expect(activeBuffer).toHaveLength(120);
-    expect(activeBuffer[60]?.val).toBeGreaterThan(20);
+    expect(activeBuffer[60]?.val).toBe(0);
     expect(activeBuffer[60]?.heat).toBeGreaterThan(0);
     expect(idleBuffer).toHaveLength(120);
-    expect(idleBuffer[60]?.val).not.toBe(20);
+    expect(idleBuffer[60]?.val).toBe(20);
     expect(idleBuffer[60]?.heat).toBeGreaterThanOrEqual(0);
-  });
-
-  it("builds simulated monitor bursts consistently", () => {
-    const simulated = buildSimulatedMonitorLogLine({
-      nowMs: 1234,
-      randomValue: 0.6,
-      now: new Date("2026-06-26T10:20:00.000Z"),
-    });
-    const buffer = advanceSimulatedLogSignalBuffer(createMonitorSignalBuffer(), simulated.level);
-
-    expect(simulated.id).toBe("sim-1234");
-    expect(simulated.isAnomaly).toBe(true);
-    expect(simulated.anomalyId).toBe("sim-anomaly-1234");
-    expect(buffer[60]?.heat).toBeGreaterThan(0);
-    expect(buffer[60]?.val).toBeGreaterThan(40);
   });
 });

@@ -22,6 +22,7 @@ export { formatActiveMonitorDeckTime } from "./activeMonitorDeckTimeRuntime";
 export function buildActiveMonitorDeckViewModel(input: {
   t: AppTranslations;
   isConnectingMonitor: boolean;
+  hasRecentInput: boolean;
   totalAnomalies: number;
   uptimeLabel: string;
   streamAdapterLabel: string;
@@ -38,7 +39,9 @@ export function buildActiveMonitorDeckViewModel(input: {
 }): ActiveMonitorDeckViewModel {
   const headerStatusLabel = input.isConnectingMonitor
     ? input.t.simpleMode.monitor.connectingStream
-    : input.t.simpleMode.monitor.systemActive;
+    : input.hasRecentInput
+      ? input.t.simpleMode.monitor.systemReceivingInput
+      : input.t.simpleMode.monitor.systemWaitingInput;
   const streamStatusLabel = buildActiveMonitorStreamStatusLabel({
     t: input.t,
     isConnectingMonitor: input.isConnectingMonitor,
@@ -58,7 +61,7 @@ export function buildActiveMonitorDeckViewModel(input: {
 
   return {
     headerStatusLabel,
-    headerStatusTone: input.isConnectingMonitor ? "pending" : "live",
+    headerStatusTone: input.isConnectingMonitor || !input.hasRecentInput ? "pending" : "live",
     headerMetrics: buildActiveMonitorHeaderMetrics({
       t: input.t,
       totalAnomalies: input.totalAnomalies,

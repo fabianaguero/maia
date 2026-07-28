@@ -3,4 +3,3 @@ export type {
   MonitorLiveStreamControllerSetters,
   MonitorLiveStreamControllerState,
 } from "./monitorLiveStreamControllerTypes";
-export { simulateMonitorLiveStreamLogState } from "./monitorLiveStreamSimulationRuntime";

@@ -1,6 +1,49 @@
-import type { LiveLogCue, LiveLogMarker } from "../../types/monitor";
+import type { AdaptiveStreamSignal, LiveLogCue, LiveLogMarker } from "../../types/monitor";
 
 import type { MonitorLogSignalPoint } from "./monitorLiveStreamSignalTypes";
+import type { MonitorSourceObservation } from "./monitorLogSourceTimelineRuntime";
+
+const SIGNAL_CENTER_INDEX = 60;
+const SIGNAL_SAMPLE_INTERVAL_MS = 650;
+
+function advanceSignalTimeline(
+  previous: MonitorLogSignalPoint[],
+  nowMs: number | undefined,
+  point: MonitorLogSignalPoint,
+): MonitorLogSignalPoint[] {
+  const nextBuffer = [...previous];
+  const previousCenter = previous[SIGNAL_CENTER_INDEX] ?? { val: 0, heat: 0 };
+  const previousTimestamp = previousCenter.observedAtMs;
+  const safeNowMs = nowMs ?? Date.now();
+  const elapsedMs =
+    typeof previousTimestamp === "number" ? Math.max(0, safeNowMs - previousTimestamp) : Infinity;
+  const steps = Number.isFinite(elapsedMs)
+    ? Math.min(SIGNAL_CENTER_INDEX, Math.floor(elapsedMs / SIGNAL_SAMPLE_INTERVAL_MS))
+    : 1;
+
+  if (steps === 0) {
+    nextBuffer[SIGNAL_CENTER_INDEX] = {
+      val: Math.max(previousCenter.val, point.val),
+      heat: Math.max(previousCenter.heat, point.heat),
+      observedAtMs: previousTimestamp ?? safeNowMs,
+      sourceTimestampMs: point.sourceTimestampMs ?? previousCenter.sourceTimestampMs,
+      sequence: Math.max(previousCenter.sequence ?? 0, point.sequence ?? 0) || undefined,
+    };
+  } else {
+    for (let index = 0; index < SIGNAL_CENTER_INDEX; index += 1) {
+      nextBuffer[index] =
+        previous[index + steps] && index + steps <= SIGNAL_CENTER_INDEX
+          ? previous[index + steps]!
+          : { val: 0, heat: 0 };
+    }
+    nextBuffer[SIGNAL_CENTER_INDEX] = { ...point, observedAtMs: safeNowMs };
+  }
+
+  for (let index = SIGNAL_CENTER_INDEX + 1; index < previous.length; index += 1) {
+    nextBuffer[index] = { val: 0, heat: 0 };
+  }
+  return nextBuffer;
+}
 
 export function advanceActiveLogSignalBuffer(input: {
   previous: MonitorLogSignalPoint[];
@@ -12,55 +55,41 @@ export function advanceActiveLogSignalBuffer(input: {
   warningCount?: number;
   errorCount?: number;
   randomValue?: number;
+  nowMs?: number;
+  adaptiveSignal?: AdaptiveStreamSignal | null;
+  sourceObservations?: MonitorSourceObservation[];
 }): MonitorLogSignalPoint[] {
+  if (input.sourceObservations && input.sourceObservations.length > 0) {
+    return input.sourceObservations.reduce((buffer, observation) => {
+      const heat = Math.min(
+        1,
+        (observation.errorCount +
+          observation.warningCount * 0.45 +
+          observation.anomalyCount * 0.35) /
+          Math.max(1, observation.lineCount),
+      );
+      return advanceSignalTimeline(buffer, observation.observedAtMs, {
+        val: Math.min(140, observation.lineCount * 6),
+        heat,
+        sourceTimestampMs: observation.sourceTimestampMs,
+        sequence: observation.sequence,
+      });
+    }, input.previous);
+  }
+
   const lineCount = input.lineCount ?? 0;
   const warningCount = input.warningCount ?? 0;
   const errorCount = input.errorCount ?? 0;
-  let val = 14 + Math.min(86, lineCount * 6);
-  let heat = 0;
-
-  if (input.cueBatch.length > 0 || input.anomalyMarkers.length > 0 || lineCount > 0) {
-    const avgGain =
-      input.cueBatch.length > 0
-        ? input.cueBatch.reduce((sum, cue) => sum + (cue.gain ?? 0), 0) / input.cueBatch.length
-        : 0;
-    val += Math.min(
-      72,
-      avgGain * 120 * (0.45 + input.reactivityMix * 0.85) +
-        input.anomalyMarkers.length * 18 +
-        warningCount * 10 +
-        errorCount * 24,
-    );
-    heat =
-      input.anomalyMarkers.length > 0 || warningCount > 0 || errorCount > 0
-        ? Math.min(
-            1,
-            (0.24 +
-              Math.min(
-                0.76,
-                errorCount * 0.34 + warningCount * 0.14 + input.anomalyMarkers.length * 0.08,
-              )) *
-              (0.35 + input.anomalyMix * 0.65),
-          )
-        : 0;
-  } else {
-    val += (input.randomValue ?? Math.random()) * (4 + input.reactivityMix * 7);
-  }
-
-  const nextBuffer = [...input.previous];
-  for (let index = 0; index < 60; index += 1) {
-    nextBuffer[index] = input.previous[index + 1] || { val: 20, heat: 0 };
-  }
-  const previousCenter = input.previous[60] || { val: 14, heat: 0 };
-  nextBuffer[60] = {
-    val: previousCenter.val * 0.2 + val * 0.8,
-    heat: previousCenter.heat * 0.18 + heat * 0.82,
-  };
-  for (let index = 61; index < 120; index += 1) {
-    nextBuffer[index] = { val: 10, heat: 0 };
-  }
-
-  return nextBuffer;
+  const observedValue = Math.min(140, lineCount * 6);
+  const observedHeat = Math.min(
+    1,
+    (errorCount + warningCount * 0.45 + input.anomalyMarkers.length * 0.35) /
+      Math.max(1, lineCount),
+  );
+  return advanceSignalTimeline(input.previous, input.nowMs, {
+    val: observedValue,
+    heat: observedHeat,
+  });
 }
 
 export function advanceIdleLogSignalBuffer(input: {
@@ -69,48 +98,5 @@ export function advanceIdleLogSignalBuffer(input: {
   idleMix: number;
   effectiveBpm: number | null;
 }): MonitorLogSignalPoint[] {
-  const idlePulse =
-    18 +
-    Math.sin(input.nowMs / 420) * (1 + input.idleMix * 5) +
-    Math.sin(input.nowMs / 880) * (0.6 + input.idleMix * 2.8) +
-    (typeof input.effectiveBpm === "number"
-      ? Math.sin((input.nowMs / 60000) * input.effectiveBpm * Math.PI * 2) *
-        (0.5 + input.idleMix * 2.2)
-      : 0);
-  const nextBuffer = [...input.previous];
-  for (let index = 0; index < 60; index += 1) {
-    nextBuffer[index] = input.previous[index + 1] || { val: 20, heat: 0 };
-  }
-  const previousCenter = input.previous[60] || { val: 20, heat: 0 };
-  nextBuffer[60] = {
-    val:
-      previousCenter.val * (0.9 - input.idleMix * 0.22) + idlePulse * (0.1 + input.idleMix * 0.22),
-    heat: previousCenter.heat * (0.82 - input.idleMix * 0.22),
-  };
-  for (let index = 61; index < 120; index += 1) {
-    nextBuffer[index] = { val: 10, heat: 0 };
-  }
-
-  return nextBuffer;
-}
-
-export function advanceSimulatedLogSignalBuffer(
-  previous: MonitorLogSignalPoint[],
-  level: "info" | "warn" | "error" | "debug" | "trace",
-): MonitorLogSignalPoint[] {
-  const heat = level === "error" ? 1 : level === "warn" ? 0.5 : 0;
-  const val = 40 + heat * 100;
-  const nextBuffer = [...previous];
-
-  for (let index = 0; index < 60; index += 1) {
-    nextBuffer[index] = previous[index + 1] || { val: 20, heat: 0 };
-  }
-
-  nextBuffer[60] = { val, heat };
-
-  for (let index = 61; index < 120; index += 1) {
-    nextBuffer[index] = { val: 10, heat: 0 };
-  }
-
-  return nextBuffer;
+  return input.previous;
 }

@@ -12,6 +12,7 @@ import {
   type SanitizedLiveLogStreamUpdate,
 } from "./monitorLiveStreamStateRuntime";
 import type { WaveformAnomalyMarker } from "./monitorDeckViewModel";
+import { buildMonitorLogSourceTimeline } from "./monitorLogSourceTimelineRuntime";
 
 export interface MonitorLiveStreamUpdateState {
   normalizedUpdate: SanitizedLiveLogStreamUpdate;
@@ -48,6 +49,12 @@ export function buildMonitorLiveStreamUpdateState(input: {
     liveSuggestedBpm: input.liveSuggestedBpm,
     trackBpm: input.currentTrack?.analysis?.bpm ?? null,
   });
+  const sourceTimeline = buildMonitorLogSourceTimeline(
+    parsed,
+    input.nowMs ?? Date.now(),
+    normalizedUpdate.parsedLines,
+    input.previousLogSignalBuffer,
+  );
 
   return {
     normalizedUpdate,
@@ -62,6 +69,8 @@ export function buildMonitorLiveStreamUpdateState(input: {
       currentProgress: waveContext.currentProgress,
       beatSnapSubdivision: input.controls.beatSnapSubdivision,
       nowMs: input.nowMs,
+      streamWindowSeconds: 40,
+      observedAtMsByLineId: sourceTimeline.observedAtMsByLineId,
     }),
     nextSelectedAnomalyId: resolveInitialSelectedAnomalyId(input.selectedAnomalyId, parsed),
     nextLogSignalBuffer: advanceActiveLogSignalBuffer({
@@ -73,6 +82,9 @@ export function buildMonitorLiveStreamUpdateState(input: {
       errorCount: parsed.filter((line) => line.level === "error").length,
       reactivityMix: input.controls.reactivity / 100,
       anomalyMix: input.controls.anomalyEmphasis / 100,
+      nowMs: input.nowMs,
+      adaptiveSignal: input.update.adaptiveSignal,
+      sourceObservations: sourceTimeline.observations,
     }),
   };
 }

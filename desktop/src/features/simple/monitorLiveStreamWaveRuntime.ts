@@ -50,6 +50,7 @@ export function buildWaveformAnomalyMarkers(input: {
   maxBatchMarkers?: number;
   nowMs?: number;
   streamWindowSeconds?: number;
+  observedAtMsByLineId?: ReadonlyMap<string, number>;
 }): WaveformAnomalyMarker[] {
   const usesStreamClock = typeof input.nowMs === "number";
   const windowMs = (input.streamWindowSeconds ?? 120) * 1000;
@@ -78,23 +79,26 @@ export function buildWaveformAnomalyMarkers(input: {
     return true;
   });
   const beatGrid = input.currentTrack?.analysis?.beatGrid ?? input.currentTrack?.beatGrid ?? [];
-  const nextMarkers = anomalyLines.slice(0, input.maxBatchMarkers ?? 3).map((line, index) => ({
-    id: line.anomalyId ?? `${line.id}-marker`,
-    lineId: line.id,
-    timestamp: line.timestamp,
-    message: line.message,
-    severity: line.level === "error" ? 1 : 0.72,
-    progress: usesStreamClock
-      ? clamp01(1 - index * 0.0025)
-      : quantizeProgressToBeatGrid(
-          clamp01(input.currentProgress + index * 0.0025),
-          input.durationSeconds,
-          input.bpm,
-          beatGrid,
-          input.beatSnapSubdivision,
-        ),
-    observedAtMs: usesStreamClock ? input.nowMs : undefined,
-  }));
+  const nextMarkers = anomalyLines.slice(0, input.maxBatchMarkers ?? 3).map((line, index) => {
+    const observedAtMs = input.observedAtMsByLineId?.get(line.id) ?? input.nowMs;
+    return {
+      id: line.anomalyId ?? `${line.id}-marker`,
+      lineId: line.id,
+      timestamp: line.timestamp,
+      message: line.message,
+      severity: line.level === "error" ? 1 : 0.72,
+      progress: usesStreamClock
+        ? clamp01(1 - ((input.nowMs ?? observedAtMs ?? 0) - (observedAtMs ?? 0)) / windowMs)
+        : quantizeProgressToBeatGrid(
+            clamp01(input.currentProgress + index * 0.0025),
+            input.durationSeconds,
+            input.bpm,
+            beatGrid,
+            input.beatSnapSubdivision,
+          ),
+      observedAtMs: usesStreamClock ? observedAtMs : undefined,
+    };
+  });
 
   return [...retained, ...nextMarkers].slice(-(input.maxMarkers ?? 24));
 }

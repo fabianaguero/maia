@@ -17,6 +17,7 @@ describe("activeMonitorDeckViewModel", () => {
     const viewModel = buildActiveMonitorDeckViewModel({
       t: en,
       isConnectingMonitor: false,
+      hasRecentInput: true,
       totalAnomalies: 12,
       uptimeLabel: "1m 22s",
       streamAdapterLabel: "file",
@@ -37,7 +38,7 @@ describe("activeMonitorDeckViewModel", () => {
       selectedBurstCount: 4,
     });
 
-    expect(viewModel.headerStatusLabel).toBe(en.simpleMode.monitor.systemActive);
+    expect(viewModel.headerStatusLabel).toBe(en.simpleMode.monitor.systemReceivingInput);
     expect(viewModel.headerStatusTone).toBe("live");
     expect(viewModel.headerMetrics[0]).toMatchObject({
       key: "anomalies",
@@ -80,6 +81,7 @@ describe("activeMonitorDeckViewModel", () => {
     const viewModel = buildActiveMonitorDeckViewModel({
       t: en,
       isConnectingMonitor: true,
+      hasRecentInput: false,
       totalAnomalies: 0,
       uptimeLabel: "0s",
       streamAdapterLabel: "gcp",
@@ -113,6 +115,7 @@ describe("activeMonitorDeckViewModel", () => {
     const viewModel = buildActiveMonitorDeckViewModel({
       t: en,
       isConnectingMonitor: false,
+      hasRecentInput: false,
       totalAnomalies: 3,
       uptimeLabel: "24s",
       streamAdapterLabel: "file",
@@ -134,5 +137,7 @@ describe("activeMonitorDeckViewModel", () => {
       `${en.simpleMode.monitor.elapsedChip} 0:15`,
       `${en.simpleMode.monitor.remainingChip} -4:05`,
     ]);
+    expect(viewModel.headerStatusLabel).toBe(en.simpleMode.monitor.systemWaitingInput);
+    expect(viewModel.headerStatusTone).toBe("pending");
   });
 });

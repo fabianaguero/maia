@@ -29,7 +29,7 @@ export function drawMonitorDeckLogLane(
   width: number,
   scene: ReturnType<typeof buildMonitorDeckCanvasScenePlan>,
 ): void {
-  const { palette, layout, logSamples, logWaveOverlay } = state;
+  const { palette, layout, logSamples } = state;
   const { logBaseY, logAmplitude } = layout;
 
   fillVerticalGradientRect(context, scene.log.glowRect, scene.log.glowStops);
@@ -53,20 +53,10 @@ export function drawMonitorDeckLogLane(
     centerY: logBaseY,
     amplitudeScale: logAmplitude * scene.log.waveformAmplitudeScale,
     lowColor: palette.logCool,
-    midColor: palette.logWarm,
-    highColor: palette.logHot,
+    midColor: palette.logCool,
+    highColor: palette.logWarm,
     symmetric: false,
   });
-  const anomalyHeatSamples = logWaveOverlay.map((point) => point.level * point.heat);
-  context.globalAlpha = 0.72;
-  drawSingleSidedWaveform(
-    context,
-    anomalyHeatSamples,
-    width,
-    logBaseY,
-    logAmplitude,
-    palette.logHot,
-  );
   context.globalCompositeOperation = "source-over";
   context.globalAlpha = 1;
 

@@ -60,7 +60,11 @@ export function MonitorDeckWaveStage({
     markers: anomalyMarkers,
     currentProgress: anomalyWaveProgress,
     selectedAnomalyId,
-    resolveRelativePosition: resolveMonitorDeckRelativePosition,
+    resolveRelativePosition: anomalyMarkers.some(
+      (marker) => typeof marker.observedAtMs === "number",
+    )
+      ? (progress) => progress - 0.5
+      : resolveMonitorDeckRelativePosition,
     isVisible: (relative) => isMonitorDeckRelativePositionVisible(relative, 0),
   });
 

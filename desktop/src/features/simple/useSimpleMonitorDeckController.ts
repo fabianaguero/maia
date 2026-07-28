@@ -47,7 +47,7 @@ export function useSimpleMonitorDeckController({
         toggleTrackPreview: liveState.toggleTrackPreview,
         liveLines: liveState.liveLines,
         selectedAnomalyId: liveState.selectedAnomalyId,
-        simulateLog: liveState.simulateLog,
+        lastInputAtMs: liveState.lastInputAtMs,
       },
       presentationState: {
         terminalLinesRef: presentationState.terminalLinesRef,

@@ -38,7 +38,6 @@ const mockedState = vi.hoisted(() => ({
     isMonitorActive: false,
     liveLines: [],
     selectedAnomalyId: "anomaly-1",
-    simulateLog: vi.fn(),
     terminalLinesRef: { current: null },
     onTerminalScroll: vi.fn(),
     registerLineRef: vi.fn(),

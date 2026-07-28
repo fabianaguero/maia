@@ -21,6 +21,7 @@ export function drawMonitorDeckTrackWave(
     lowColor: palette.trackBottomCool,
     midColor: palette.trackTopMid,
     highColor: palette.trackTopWarm,
+    symmetric: false,
   });
 
   drawWaveContour(
@@ -32,16 +33,6 @@ export function drawMonitorDeckTrackWave(
     palette.contourStroke,
     1.4,
     "top",
-  );
-  drawWaveContour(
-    context,
-    trackWaveSamples,
-    width,
-    trackBaseY,
-    trackAmplitude,
-    palette.contourStroke,
-    0.8,
-    "bottom",
   );
   context.globalAlpha = 1;
 }

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { buildSimpleMonitorDeckVisualCanvasEffectsInput } from "./simpleMonitorDeckVisualComposeRuntime";
 import { buildSimpleMonitorDeckVisualDerivedState } from "./simpleMonitorDeckVisualRuntime";
 import { useSimpleMonitorDeckCanvasEffects } from "./useSimpleMonitorDeckCanvasEffects";
@@ -24,6 +24,12 @@ export function useSimpleMonitorDeckVisualState({
   waveformScale,
   safeRuntime = false,
 }: UseSimpleMonitorDeckVisualStateInput) {
+  const [streamClockMs, setStreamClockMs] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setStreamClockMs(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const {
     visibleWindowSeconds,
     trackWaveSamples,
@@ -41,6 +47,7 @@ export function useSimpleMonitorDeckVisualState({
         activeBeatGrid,
         logSignalBuffer,
         selectedAnomalyId,
+        nowMs: streamClockMs,
       }),
     [
       waveformBins,
@@ -51,6 +58,7 @@ export function useSimpleMonitorDeckVisualState({
       activeBeatGrid,
       logSignalBuffer,
       selectedAnomalyId,
+      streamClockMs,
     ],
   );
   const scrub = useMonitorDeckScrub({

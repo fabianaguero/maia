@@ -116,6 +116,5 @@ describe("useMonitorLiveStreamSlices", () => {
     expect(result.current.controllerState.maxLiveLines).toBe(8);
     expect(result.current.stateController.liveLines).toHaveLength(1);
     expect(result.current.stateController.logSignalBuffer).toHaveLength(120);
-    expect(typeof result.current.stateController.simulateLog).toBe("function");
   });
 });

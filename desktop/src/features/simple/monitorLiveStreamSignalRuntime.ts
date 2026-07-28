@@ -4,5 +4,4 @@ export { shouldEmitMonitorCueAccent } from "./monitorLiveStreamCueAccentRuntime"
 export {
   advanceActiveLogSignalBuffer,
   advanceIdleLogSignalBuffer,
-  advanceSimulatedLogSignalBuffer,
 } from "./monitorLiveStreamSignalBufferRuntime";

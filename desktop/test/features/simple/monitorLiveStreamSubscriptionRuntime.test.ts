@@ -55,7 +55,7 @@ describe("monitorLiveStreamSubscriptionRuntime", () => {
         beatGrid: [],
       } as never,
       activeAudio: { duration: 240, currentTime: 30 } as HTMLAudioElement,
-      currentAudioContext: { state: "running" } as AudioContext,
+      currentAudioContext: { state: "running", currentTime: 100 } as AudioContext,
       fallbackDurationSeconds: 240,
       fallbackProgress: 0.1,
       controls: DEFAULT_MONITOR_DECK_CONTROLS,
@@ -76,16 +76,17 @@ describe("monitorLiveStreamSubscriptionRuntime", () => {
     });
 
     expect(result.shouldTrackStreamEventAt).toBe(true);
-    expect(result.nextAudioProbePlayed).toBe(true);
+    expect(result.nextAudioProbePlayed).toBe(false);
     expect(result.nextLiveLines).toHaveLength(1);
     expect(result.nextWaveformAnomalies).toHaveLength(1);
     expect(ensureBackgroundGraph).toHaveBeenCalledOnce();
     expect(applyTrackMutation).toHaveBeenCalledOnce();
-    expect(playTestTone).toHaveBeenCalledOnce();
+    expect(applyTrackMutation.mock.calls[0]?.[0].scheduledAtAudioTime).toBeGreaterThanOrEqual(100);
+    expect(playTestTone).not.toHaveBeenCalled();
     expect(result.nextLastCueAccentAtMs).toBeGreaterThanOrEqual(0);
   });
 
-  it("keeps visual state stable when the update has no real lines", () => {
+  it("records a zero-valued time bucket when a poll has no real lines", () => {
     const result = applyMonitorLiveStreamSubscriptionUpdate({
       update: {
         sourcePath: "/tmp/live.log",
@@ -130,7 +131,11 @@ describe("monitorLiveStreamSubscriptionRuntime", () => {
     expect(result.shouldTrackStreamEventAt).toBe(false);
     expect(result.nextLiveLines).toBeNull();
     expect(result.nextWaveformAnomalies).toBeNull();
-    expect(result.nextLogSignalBuffer).toBeNull();
+    expect(result.nextLogSignalBuffer?.[60]).toEqual({
+      val: 0,
+      heat: 0,
+      observedAtMs: 2000,
+    });
     expect(result.nextSelectedAnomalyId).toBe("existing");
   });
 });

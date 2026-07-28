@@ -76,23 +76,26 @@ export function MonitorSetupModernSelector<T extends { id: string }>({
                   </div>
                   <span className="card-sub">{renderSub(item)}</span>
                 </div>
-                {renderAction ? (
-                  <div
-                    onClick={(event) => event.stopPropagation()}
-                    style={{ display: "flex", alignItems: "center" }}
-                  >
-                    {renderAction(item, isSelected)}
+                {renderWave ? (
+                  <div className="selector-card__wave" aria-hidden="true">
+                    {renderWave(item, isSelected)}
                   </div>
-                ) : renderWave ? (
-                  renderWave(item, isSelected)
-                ) : (
+                ) : !renderAction ? (
                   <MonitorSetupMiniWave
                     color={color}
                     count={isSelected ? 14 : 6}
                     active={isSelected}
                     seed={`${seedPrefix}-${item.id}`}
                   />
-                )}
+                ) : null}
+                {renderAction ? (
+                  <div
+                    className="selector-card__action"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {renderAction(item, isSelected)}
+                  </div>
+                ) : null}
               </div>
             );
           })

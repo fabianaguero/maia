@@ -1,22 +1,15 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import type {
   MonitorLiveStreamControllerRefs,
   MonitorLiveStreamControllerSetters,
 } from "./monitorLiveStreamControllerRuntime";
-import { createMonitorLiveStreamSimulateLogHandler } from "./monitorLiveStreamControllerStateHookRuntime";
 import { createMonitorSignalBuffer, type MonitorLogSignalPoint } from "./monitorLiveStreamRuntime";
 import type { WaveformAnomalyMarker } from "./monitorDeckViewModel";
 import type { MonitorLogLine } from "./monitorLogParsing";
 import { useMonitorLiveStreamStateRefs } from "./useMonitorLiveStreamStateRefs";
 
-interface UseMonitorLiveStreamControllerStateInput {
-  maxLiveLines: number;
-}
-
-export function useMonitorLiveStreamControllerState({
-  maxLiveLines,
-}: UseMonitorLiveStreamControllerStateInput) {
+export function useMonitorLiveStreamControllerState() {
   const [liveLines, setLiveLines] = useState<MonitorLogLine[]>([]);
   const [logSignalBuffer, setLogSignalBuffer] = useState<MonitorLogSignalPoint[]>(
     createMonitorSignalBuffer(),
@@ -61,20 +54,6 @@ export function useMonitorLiveStreamControllerState({
     setSelectedAnomalyId,
   };
 
-  const simulateLog = useCallback(() => {
-    createMonitorLiveStreamSimulateLogHandler({
-      refs: {
-        liveLinesRef: refs.liveLinesRef,
-        logSignalBufferRef: refs.logSignalBufferRef,
-      },
-      setLiveLines,
-      setLogSignalBuffer,
-      now: () => Date.now(),
-      random: () => Math.random(),
-      maxLiveLines,
-    })();
-  }, [maxLiveLines, refs.liveLinesRef, refs.logSignalBufferRef]);
-
   return {
     liveLines,
     logSignalBuffer,
@@ -84,6 +63,5 @@ export function useMonitorLiveStreamControllerState({
     setSelectedAnomalyId,
     refs,
     setters,
-    simulateLog,
   };
 }

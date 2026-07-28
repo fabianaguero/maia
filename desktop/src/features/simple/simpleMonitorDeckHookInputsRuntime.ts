@@ -1,6 +1,7 @@
 import type { LiveLogStreamUpdate } from "../../types/monitor";
 import type { BeatGridPoint, LibraryTrack } from "../../types/library";
 import type { MonitorDeckControls } from "./monitorDeckControls";
+import type { MonitorTrackMutationInput } from "./monitorAudioMutation";
 import type { MonitorCueBatchPlayer } from "./monitorCueBatchTypes";
 import type { MonitorSetupPreferences } from "./monitorSetupPreferences";
 import type { WaveformAnomalyMarker } from "./monitorDeckViewModel";
@@ -44,7 +45,7 @@ export interface BuildMonitorLiveStreamHookInputArgs {
   deckControlsRef: { current: MonitorDeckControls };
   trackBpm: number | null;
   ensureBackgroundGraph: (audio: HTMLAudioElement, context: AudioContext) => unknown;
-  applyTrackMutation: (update: LiveLogStreamUpdate) => void;
+  applyTrackMutation: (update: MonitorTrackMutationInput) => void;
   playTestTone: () => void;
   playCueBatch: MonitorCueBatchPlayer;
   liveSettings: MonitorSetupPreferences;

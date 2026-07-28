@@ -73,7 +73,6 @@ export function buildSimpleMonitorScreenHookArgsInput(input: {
   onToggleConsole?: () => void;
   onStop: () => void;
   onRefresh: () => void;
-  onSimulateLog: () => void;
   onResumeAudio: () => Promise<void> | void;
   onReplaySession: (
     sessionId: string,

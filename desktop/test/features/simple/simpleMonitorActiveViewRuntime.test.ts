@@ -19,7 +19,6 @@ function createProps(): SimpleMonitorActiveViewProps {
     isConsoleExpanded: true,
     onToggleConsole: vi.fn(),
     onRefresh: vi.fn(),
-    onSimulateLog: vi.fn(),
     terminalLinesRef: createRef(),
     onTerminalScroll: vi.fn(),
     liveLines: [],

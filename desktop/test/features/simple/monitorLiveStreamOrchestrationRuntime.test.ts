@@ -6,7 +6,6 @@ import { DEFAULT_MONITOR_DECK_CONTROLS } from "../../../src/features/simple/moni
 import {
   buildMonitorLiveStreamIdleState,
   buildMonitorLiveStreamUpdateState,
-  buildSimulatedMonitorState,
 } from "../../../src/features/simple/monitorLiveStreamOrchestrationRuntime";
 import { createMonitorSignalBuffer } from "../../../src/features/simple/monitorLiveStreamRuntime";
 
@@ -81,6 +80,7 @@ describe("monitorLiveStreamOrchestrationRuntime", () => {
       previousLiveLines: [],
       previousWaveformAnomalies: [],
       previousLogSignalBuffer: createMonitorSignalBuffer(),
+      nowMs: 10_000,
     });
 
     expect(state.normalizedUpdate.hasMeaningfulUpdate).toBe(true);
@@ -88,10 +88,15 @@ describe("monitorLiveStreamOrchestrationRuntime", () => {
     expect(state.nextLiveLines).toHaveLength(2);
     expect(state.nextWaveformAnomalies.length).toBeGreaterThan(0);
     expect(state.nextSelectedAnomalyId).not.toBeNull();
-    expect(state.nextLogSignalBuffer[60]?.val).toBeGreaterThan(20);
+    expect(state.nextLogSignalBuffer[58]).toEqual(
+      expect.objectContaining({ val: 6, observedAtMs: 8_258 }),
+    );
+    expect(state.nextLogSignalBuffer[60]?.val).toBe(6);
+    expect(state.nextLogSignalBuffer[60]?.observedAtMs).toBe(10_000);
+    expect(state.nextWaveformAnomalies[0]?.observedAtMs).toBe(10_000);
   });
 
-  it("keeps idle state stable before the idle hold and advances it after", () => {
+  it("keeps measured stream state stable throughout idle periods", () => {
     const previous = createMonitorSignalBuffer(120, { val: 20, heat: 0 });
 
     const held = buildMonitorLiveStreamIdleState({
@@ -112,21 +117,7 @@ describe("monitorLiveStreamOrchestrationRuntime", () => {
     });
 
     expect(held).toBe(previous);
-    expect(advanced).not.toBe(previous);
-    expect(advanced[60]?.val).not.toBe(previous[60]?.val);
-  });
-
-  it("builds simulated live tail state consistently", () => {
-    const previousBuffer = createMonitorSignalBuffer();
-    const nextState = buildSimulatedMonitorState({
-      nowMs: 1234,
-      previousLiveLines: [],
-      previousLogSignalBuffer: previousBuffer,
-      randomValue: 0.6,
-    });
-
-    expect(nextState.mock.id).toBe("sim-1234");
-    expect(nextState.nextLiveLines[0]?.isAnomaly).toBe(true);
-    expect(nextState.nextLogSignalBuffer[60]?.heat).toBeGreaterThan(0);
+    expect(advanced).toBe(previous);
+    expect(advanced[60]?.val).toBe(previous[60]?.val);
   });
 });
