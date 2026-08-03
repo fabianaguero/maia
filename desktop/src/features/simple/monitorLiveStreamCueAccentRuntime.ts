@@ -24,6 +24,12 @@ export function shouldEmitMonitorCueAccent(input: {
     lastCueAccentAtMs,
     nowMs,
   } = input;
+  const hasExplicitAnomaly =
+    (update.anomalyCount ?? 0) > 0 || (update.anomalyMarkers?.length ?? 0) > 0;
+  if (!hasExplicitAnomaly) {
+    return false;
+  }
+
   const reactivityMix = controls.reactivity / 100;
   const anomalyMix = controls.anomalyEmphasis / 100;
   const lineCount = Math.max(1, update.lineCount ?? 0);

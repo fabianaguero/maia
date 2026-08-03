@@ -6165,6 +6165,115 @@ dd {
   background: var(--bg-dark);
 }
 
+.audio-self-test-harness {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(72, 215, 255, 0.09), transparent 32%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.018) 0,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 72px
+    ),
+    #070b10;
+}
+
+.audio-self-test-harness__console {
+  width: min(920px, 100%);
+  padding: 28px;
+  border: 1px solid rgba(72, 215, 255, 0.18);
+  border-radius: 14px;
+  background: rgba(10, 15, 22, 0.94);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+}
+
+.audio-self-test-harness__eyebrow {
+  color: rgba(99, 222, 255, 0.82);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.audio-self-test-harness h1 {
+  margin: 8px 0;
+  color: var(--text-primary);
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.audio-self-test-harness p {
+  max-width: 680px;
+  color: var(--text-secondary);
+}
+
+.audio-self-test-harness button {
+  min-height: 42px;
+  margin-top: 18px;
+  padding: 0 16px;
+  border: 1px solid rgba(72, 215, 255, 0.34);
+  border-radius: 9px;
+  background: rgba(72, 215, 255, 0.1);
+  color: #dff8ff;
+  font-family: "IBM Plex Mono", monospace;
+  cursor: pointer;
+}
+
+.audio-self-test-harness__result {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.audio-self-test-harness__result > span {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 10px;
+  padding: 12px;
+  border: 1px solid rgba(17, 201, 149, 0.2);
+  border-radius: 8px;
+  background: rgba(17, 201, 149, 0.045);
+}
+
+.audio-self-test-harness__result small {
+  color: var(--text-muted);
+  font-family: "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+}
+
+.audio-self-test-harness__result strong {
+  grid-column: 1;
+  color: var(--text-primary);
+}
+
+.audio-self-test-harness__result i {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: #7ff0ce;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.audio-self-test-harness__result output {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 700px) {
+  .audio-self-test-harness__result {
+    grid-template-columns: 1fr;
+  }
+}
+
 .screen-busy-overlay {
   position: absolute;
   inset: 0;
@@ -10931,6 +11040,248 @@ dd {
   color: rgba(183, 201, 220, 0.78);
 }
 
+.monitor-footer__action--diagnostics {
+  gap: 8px;
+  border-color: rgba(244, 184, 94, 0.22);
+}
+
+.monitor-footer__action--diagnostics.is-healthy {
+  border-color: rgba(17, 201, 149, 0.26);
+  color: rgba(143, 255, 221, 0.94);
+}
+
+.monitor-footer__action--diagnostics.is-critical {
+  border-color: rgba(248, 113, 113, 0.32);
+  color: rgba(255, 166, 166, 0.94);
+}
+
+.monitor-footer__health-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f4b85e;
+  box-shadow: 0 0 9px rgba(244, 184, 94, 0.48);
+}
+
+.monitor-footer__action--diagnostics.is-healthy .monitor-footer__health-dot {
+  background: #11c995;
+  box-shadow: 0 0 9px rgba(17, 201, 149, 0.5);
+}
+
+.monitor-footer__action--diagnostics.is-critical .monitor-footer__health-dot {
+  background: #f87171;
+  box-shadow: 0 0 9px rgba(248, 113, 113, 0.56);
+}
+
+.monitor-audio-diagnostics {
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  border: 1px solid rgba(72, 215, 255, 0.16);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(105deg, rgba(72, 215, 255, 0.035), transparent 38%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.015) 0,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 8px
+    ),
+    rgba(6, 11, 17, 0.96);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.monitor-audio-diagnostics::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-accent), transparent);
+}
+
+.monitor-audio-diagnostics.is-critical::before {
+  background: linear-gradient(90deg, #f87171, transparent);
+}
+
+.monitor-audio-diagnostics__header,
+.monitor-audio-diagnostics__footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.monitor-audio-diagnostics__eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: rgba(114, 222, 255, 0.8);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.monitor-audio-diagnostics h2 {
+  margin: 0;
+  color: rgba(238, 247, 252, 0.96);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 16px;
+}
+
+.monitor-audio-diagnostics__header p,
+.monitor-audio-diagnostics__footer p {
+  max-width: 680px;
+  margin: 4px 0 0;
+  color: rgba(170, 190, 208, 0.74);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.monitor-audio-diagnostics__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(201, 219, 232, 0.76);
+  cursor: pointer;
+}
+
+.monitor-audio-diagnostics__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.monitor-audio-diagnostics__check {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  min-height: 92px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  background: rgba(3, 7, 11, 0.62);
+}
+
+.monitor-audio-diagnostics__check.is-healthy {
+  border-color: rgba(17, 201, 149, 0.18);
+}
+
+.monitor-audio-diagnostics__check.is-warning,
+.monitor-audio-diagnostics__check.is-checking {
+  border-color: rgba(244, 184, 94, 0.18);
+}
+
+.monitor-audio-diagnostics__check.is-critical {
+  border-color: rgba(248, 113, 113, 0.25);
+  background: rgba(73, 21, 25, 0.18);
+}
+
+.monitor-audio-diagnostics__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: rgba(72, 215, 255, 0.07);
+  color: rgba(111, 224, 255, 0.86);
+}
+
+.monitor-audio-diagnostics__check.is-critical .monitor-audio-diagnostics__icon {
+  background: rgba(248, 113, 113, 0.09);
+  color: #fca5a5;
+}
+
+.monitor-audio-diagnostics__check-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.monitor-audio-diagnostics__label {
+  color: rgba(142, 163, 181, 0.76);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.monitor-audio-diagnostics__check strong {
+  margin-top: 4px;
+  overflow: hidden;
+  color: rgba(229, 240, 247, 0.94);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.monitor-audio-diagnostics__check small {
+  margin-top: 3px;
+  color: rgba(151, 170, 187, 0.7);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.monitor-audio-diagnostics__footer {
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.monitor-audio-diagnostics__run {
+  min-height: 38px;
+  padding: 0 14px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(72, 215, 255, 0.3);
+  border-radius: 10px;
+  background: rgba(72, 215, 255, 0.09);
+  color: rgba(203, 242, 255, 0.96);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background var(--duration-short) ease,
+    border-color var(--duration-short) ease;
+}
+
+.monitor-audio-diagnostics__run:hover:not(:disabled) {
+  border-color: rgba(72, 215, 255, 0.56);
+  background: rgba(72, 215, 255, 0.16);
+}
+
+.monitor-audio-diagnostics__run:disabled {
+  cursor: progress;
+  opacity: 0.62;
+}
+
+.monitor-audio-diagnostics__error {
+  margin: 0 0 12px;
+  color: #fca5a5;
+  font-size: 11px;
+}
+
+@media (max-width: 1100px) {
+  .monitor-audio-diagnostics__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 860px) {
   .monitor-footer {
     flex-direction: column;
@@ -10944,6 +11295,19 @@ dd {
 
   .monitor-footer__action {
     flex: 1 1 160px;
+  }
+
+  .monitor-audio-diagnostics__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .monitor-audio-diagnostics__footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .monitor-audio-diagnostics__run {
+    width: 100%;
   }
 }
 

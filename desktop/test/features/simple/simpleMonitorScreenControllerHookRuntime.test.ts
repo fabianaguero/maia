@@ -67,6 +67,7 @@ describe("simpleMonitorScreenControllerHookRuntime", () => {
       }),
     ).toEqual({
       repositories: input.repositories,
+      tracks: input.tracks,
       isListening: false,
       t: en,
       onResumeAudio: input.onResumeAudio,
@@ -104,6 +105,7 @@ describe("simpleMonitorScreenControllerHookRuntime", () => {
       }),
     ).toEqual({
       repositories: input.repositories,
+      tracks: input.tracks,
       isListening: false,
       t: en,
       onResumeAudio: input.onResumeAudio,

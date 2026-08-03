@@ -54,6 +54,7 @@ export function buildSimpleMonitorActiveHookArgs(input: {
   onResumeAudio: () => Promise<void> | void;
   deckRuntime: SimpleMonitorDeckRuntimeSlice;
   audioStatus: AudioContextState;
+  audioContext: AudioContext | null;
   nowMs: number;
 }) {
   return {
@@ -81,6 +82,7 @@ export function buildSimpleMonitorActiveHookArgs(input: {
     onSelectAnomalyLine: input.deckRuntime.focusAnomaly,
     registerLineRef: input.deckRuntime.registerLineRef,
     monitorTrackTitle: input.screenMeta.monitorTrackTitle,
+    monitorHasTrack: Boolean(input.deckRuntime.activeTrack),
     monitorTrackMissing: input.deckRuntime.activeTrack?.file?.availabilityState === "missing",
     musicStyleLabel: input.deckRuntime.activeTrack?.tags?.musicStyleLabel,
     deckPresetLabel: input.deckRuntime.deckPresetLabel,
@@ -109,6 +111,7 @@ export function buildSimpleMonitorActiveHookArgs(input: {
     onStageClick: input.deckRuntime.handleStageClick,
     stageHeightPx: 190 * input.deckRuntime.waveformScale,
     audioStatus: input.audioStatus,
+    audioContext: input.audioContext,
     onResumeAudio: input.onResumeAudio,
   };
 }

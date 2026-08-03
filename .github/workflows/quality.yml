@@ -58,6 +58,15 @@ jobs:
       - name: Desktop build
         working-directory: desktop
         run: npm run build
+      - name: Renderer audio E2E
+        working-directory: desktop
+        run: npm run e2e:audio
+      - name: Upload renderer E2E artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renderer-audio-e2e
+          path: desktop/artifacts/wdio
 
   site-quality:
     runs-on: ubuntu-latest

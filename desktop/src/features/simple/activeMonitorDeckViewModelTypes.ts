@@ -1,3 +1,5 @@
+import type { MonitorStreamPhase } from "./monitorStreamPhaseRuntime";
+
 export interface MonitorHeaderMetricViewModel {
   key: string;
   label: string;
@@ -24,8 +26,10 @@ export interface MonitorStatusPillViewModel {
 }
 
 export interface ActiveMonitorDeckViewModel {
+  streamPhase: MonitorStreamPhase;
   headerStatusLabel: string;
   headerStatusTone: "pending" | "live";
+  headerShowFirstDataWait: boolean;
   headerMetrics: MonitorHeaderMetricViewModel[];
   deckTrackLine: string;
   legendItems: MonitorLegendItemViewModel[];

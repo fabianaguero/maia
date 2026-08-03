@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   disposeMonitorAudio,
+  isNativeAssetAudioUrl,
   prepareBackgroundMonitorAudio,
   readMonitorTrackAudioSnapshot,
   stopMonitorAudio,
@@ -25,6 +26,14 @@ function createAudio(overrides: Partial<HTMLAudioElement> = {}): HTMLAudioElemen
 }
 
 describe("monitorTrackAudioRuntime", () => {
+  it("recognizes native Tauri asset URLs across desktop platforms", () => {
+    expect(isNativeAssetAudioUrl("asset://localhost/%2Fmusic%2Ftrack.mp3")).toBe(true);
+    expect(isNativeAssetAudioUrl("http://asset.localhost/%2Fmusic%2Ftrack.mp3")).toBe(true);
+    expect(isNativeAssetAudioUrl("https://asset.localhost/%2Fmusic%2Ftrack.mp3")).toBe(true);
+    expect(isNativeAssetAudioUrl("https://cdn.example.com/track.mp3")).toBe(false);
+    expect(isNativeAssetAudioUrl("blob:track")).toBe(false);
+  });
+
   it("stops and disposes managed audio safely", () => {
     const audio = createAudio();
     const revoke = vi.fn();
@@ -91,7 +100,7 @@ describe("monitorTrackAudioRuntime", () => {
     expect(audio.load).toHaveBeenCalledTimes(1);
     expect(audio.loop).toBe(true);
     expect(audio.volume).toBe(1);
-    expect(audio.crossOrigin).toBe("anonymous");
+    expect(audio.crossOrigin).toBeNull();
 
     vi.clearAllMocks();
 
@@ -117,6 +126,21 @@ describe("monitorTrackAudioRuntime", () => {
     expect(audio.muted).toBe(false);
     expect(audio.defaultMuted).toBe(false);
     expect(audio.preload).toBe("auto");
+    expect(audio.crossOrigin).toBeNull();
+  });
+
+  it("uses anonymous CORS only for remote HTTP audio", () => {
+    const audio = createAudio();
+
+    prepareBackgroundMonitorAudio(audio, "https://cdn.example.com/track.mp3", null, vi.fn());
     expect(audio.crossOrigin).toBe("anonymous");
+
+    prepareBackgroundMonitorAudio(
+      audio,
+      "asset://localhost/%2Fmusic%2Ftrack.mp3",
+      "https://cdn.example.com/track.mp3",
+      vi.fn(),
+    );
+    expect(audio.crossOrigin).toBeNull();
   });
 });

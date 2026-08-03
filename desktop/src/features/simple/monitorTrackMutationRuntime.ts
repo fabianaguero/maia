@@ -86,6 +86,23 @@ export function buildAdjustedMonitorTrackMutationPlan(input: {
   const recoveryMix = controls.recoveryRelease / 100;
   const masterVolume = Math.max(0.04, controls.masterVolume);
 
+  if (plan.mode === "neutral") {
+    return {
+      ...plan,
+      filterHz: NEUTRAL_FILTER_HZ,
+      filterQ: NEUTRAL_FILTER_Q,
+      outputGain: masterVolume,
+      dryGain: NEUTRAL_DRY_GAIN,
+      driveWet: NEUTRAL_DRIVE_WET,
+      deckGain: NEUTRAL_DECK_GAIN,
+      driveCurveAmount: NEUTRAL_DRIVE_CURVE,
+      playbackRate: 1,
+      recoverAtOffsetSec: NEUTRAL_RECOVER_AT_SEC,
+      transitionSec: NEUTRAL_TRANSITION_SEC,
+      gateFloor: null,
+    };
+  }
+
   return {
     ...plan,
     filterHz:

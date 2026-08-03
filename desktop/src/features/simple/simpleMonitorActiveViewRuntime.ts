@@ -52,6 +52,7 @@ export function buildSimpleMonitorActiveViewSections(input: {
       monitorSourcePath: props.monitorSourcePath,
       statusLabel: deckViewModel.headerStatusLabel,
       statusTone: deckViewModel.headerStatusTone,
+      showFirstDataWait: deckViewModel.headerShowFirstDataWait,
       isAnomalyFilterActive: props.isAnomalyFilterActive,
       metrics: deckViewModel.headerMetrics,
       onToggleAnomalyFilter: props.onToggleAnomalyFilter,

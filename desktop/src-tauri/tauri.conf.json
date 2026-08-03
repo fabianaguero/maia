@@ -11,7 +11,7 @@
   },
   "app": {
     "security": {
-      "csp": "default-src 'self' 'unsafe-inline' asset: http://127.0.0.1:1421; media-src asset: blob: http://127.0.0.1:1421; img-src 'self' asset: data: blob: http://127.0.0.1:1421 https:",
+      "csp": "default-src 'self' 'unsafe-inline' asset: http://127.0.0.1:1421; media-src asset: blob: http://asset.localhost http://127.0.0.1:1421; img-src 'self' asset: data: blob: http://127.0.0.1:1421 https:",
       "assetProtocol": {
         "enable": true,
         "scope": [

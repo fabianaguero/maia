@@ -63,6 +63,7 @@ export function buildSimpleMonitorScreenHookStateArgs(input: {
   deckRuntime: SimpleMonitorDeckRuntimeSlice;
   collections: SimpleMonitorCollectionsState;
   audioStatus: AudioContextState;
+  audioContext: AudioContext | null;
 }): BuildSimpleMonitorScreenHookStateArgs {
   const screenMeta = buildSimpleMonitorScreenMeta(input);
   const activeHookArgs = buildSimpleMonitorActiveHookArgs({
@@ -79,6 +80,7 @@ export function buildSimpleMonitorScreenHookStateArgs(input: {
     onResumeAudio: input.onResumeAudio,
     deckRuntime: input.deckRuntime,
     audioStatus: input.audioStatus,
+    audioContext: input.audioContext,
     nowMs: input.nowMs,
   });
   const idleHookArgs = buildSimpleMonitorIdleHookArgs({

@@ -9,6 +9,7 @@ import {
   buildActiveMonitorTrackLine,
 } from "./activeMonitorDeckSummaryRuntime";
 import type { ActiveMonitorDeckViewModel } from "./activeMonitorDeckViewModelTypes";
+import { resolveMonitorStreamPhase } from "./monitorStreamPhaseRuntime";
 
 export type {
   ActiveMonitorDeckViewModel,
@@ -37,11 +38,19 @@ export function buildActiveMonitorDeckViewModel(input: {
   selectedBurstCount?: number | null;
   deckPresetLabel?: string | null;
 }): ActiveMonitorDeckViewModel {
-  const headerStatusLabel = input.isConnectingMonitor
-    ? input.t.simpleMode.monitor.connectingStream
-    : input.hasRecentInput
-      ? input.t.simpleMode.monitor.systemReceivingInput
-      : input.t.simpleMode.monitor.systemWaitingInput;
+  const streamPhase = resolveMonitorStreamPhase({
+    isConnectingMonitor: input.isConnectingMonitor,
+    hasRecentInput: input.hasRecentInput,
+    liveLineCount: input.liveLineCount,
+  });
+  const headerStatusLabel =
+    streamPhase === "connecting"
+      ? input.t.simpleMode.monitor.connectingStream
+      : streamPhase === "receiving"
+        ? input.t.simpleMode.monitor.systemReceivingInput
+        : input.t.simpleMode.monitor.systemWaitingInput;
+  const headerShowFirstDataWait =
+    streamPhase === "connecting" || streamPhase === "waiting-first-input";
   const streamStatusLabel = buildActiveMonitorStreamStatusLabel({
     t: input.t,
     isConnectingMonitor: input.isConnectingMonitor,
@@ -60,8 +69,10 @@ export function buildActiveMonitorDeckViewModel(input: {
   });
 
   return {
+    streamPhase,
     headerStatusLabel,
-    headerStatusTone: input.isConnectingMonitor || !input.hasRecentInput ? "pending" : "live",
+    headerStatusTone: headerShowFirstDataWait ? "pending" : "live",
+    headerShowFirstDataWait,
     headerMetrics: buildActiveMonitorHeaderMetrics({
       t: input.t,
       totalAnomalies: input.totalAnomalies,

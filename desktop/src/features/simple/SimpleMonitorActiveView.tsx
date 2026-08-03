@@ -16,6 +16,8 @@ import { LiveTailPanel } from "./LiveTailPanel";
 import { AnomalyDetailsPanel } from "./AnomalyDetailsPanel";
 import { useT } from "../../i18n/I18nContext";
 import { buildSimpleMonitorActiveViewSections } from "./simpleMonitorActiveViewRuntime";
+import { MonitorAudioDiagnosticsPanel } from "./MonitorAudioDiagnosticsPanel";
+import { useMonitorAudioHealth } from "./useMonitorAudioHealth";
 
 export interface SimpleMonitorActiveViewProps {
   isConnectingMonitor: boolean;
@@ -40,6 +42,7 @@ export interface SimpleMonitorActiveViewProps {
   onSelectAnomalyLine: (anomalyId: string) => void;
   registerLineRef: (lineId: string, node: HTMLDivElement | null) => void;
   monitorTrackTitle: string;
+  monitorHasTrack?: boolean;
   monitorTrackMissing: boolean;
   musicStyleLabel?: string | null;
   deckPresetLabel?: string | null;
@@ -77,12 +80,25 @@ export interface SimpleMonitorActiveViewProps {
   onStageClick: (event: MouseEvent<HTMLDivElement>) => void;
   stageHeightPx: number;
   audioStatus: AudioContextState;
+  audioContext: AudioContext | null;
   onResumeAudio: () => Promise<void> | void;
 }
 
 export function SimpleMonitorActiveView({ ...props }: SimpleMonitorActiveViewProps) {
   const t = useT();
   const [detailsExpanded, setDetailsExpanded] = useState(false);
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
+  const audioHealth = useMonitorAudioHealth({
+    audioContext: props.audioContext,
+    audioStatus: props.audioStatus,
+    hasTrack:
+      props.monitorHasTrack ?? (!props.monitorTrackMissing && Boolean(props.monitorTrackTitle)),
+    trackMissing: props.monitorTrackMissing,
+    trackElapsedSeconds: props.trackElapsedSeconds,
+    isConnectingMonitor: props.isConnectingMonitor,
+    liveLineCount: props.liveLines.length,
+    onResumeAudio: props.onResumeAudio,
+  });
 
   const { headerProps, deckSectionProps, liveTailProps, footerProps } =
     buildSimpleMonitorActiveViewSections({
@@ -112,7 +128,20 @@ export function SimpleMonitorActiveView({ ...props }: SimpleMonitorActiveViewPro
         isExpanded={detailsExpanded}
         onToggle={() => setDetailsExpanded(!detailsExpanded)}
       />
-      <MonitorActiveFooter {...footerProps} />
+      <MonitorAudioDiagnosticsPanel
+        open={diagnosticsOpen}
+        snapshot={audioHealth.snapshot}
+        running={audioHealth.diagnosticRunning}
+        error={audioHealth.diagnosticError}
+        onRun={() => void audioHealth.runDiagnostic()}
+        onClose={() => setDiagnosticsOpen(false)}
+      />
+      <MonitorActiveFooter
+        {...footerProps}
+        healthTone={audioHealth.snapshot.tone}
+        diagnosticsLabel={t.simpleMode.monitor.diagnostics.open}
+        onToggleDiagnostics={() => setDiagnosticsOpen((open) => !open)}
+      />
     </div>
   );
 }

@@ -1,10 +1,14 @@
 import type { MonitorFooterStatusPillViewModel } from "./monitorFooterViewModel";
+import type { MonitorAudioHealthTone } from "./monitorAudioHealthRuntime";
 
 export interface MonitorActiveFooterProps {
   statusPills: MonitorFooterStatusPillViewModel[];
   audioStatus: AudioContextState;
   audioActionLabel?: string;
   onResumeAudio: () => Promise<void> | void;
+  healthTone?: MonitorAudioHealthTone;
+  diagnosticsLabel?: string;
+  onToggleDiagnostics?: () => void;
 }
 
 export function MonitorActiveFooter(props: MonitorActiveFooterProps) {
@@ -26,6 +30,19 @@ export function MonitorActiveFooter(props: MonitorActiveFooterProps) {
         </div>
       </div>
       <div className="monitor-footer__actions">
+        {props.diagnosticsLabel && props.onToggleDiagnostics ? (
+          <button
+            type="button"
+            className={`monitor-footer__action monitor-footer__action--diagnostics is-${props.healthTone ?? "warning"}`}
+            onClick={props.onToggleDiagnostics}
+            title={props.diagnosticsLabel}
+            aria-label={props.diagnosticsLabel}
+            data-testid="open-audio-diagnostics"
+          >
+            <span className="monitor-footer__health-dot" aria-hidden="true" />
+            {props.diagnosticsLabel}
+          </button>
+        ) : null}
         {showAudioAction ? (
           <button
             type="button"

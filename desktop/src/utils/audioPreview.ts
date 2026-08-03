@@ -26,6 +26,21 @@ function decodeBase64ToBlobUrl(base64: string, mimeType: string): string {
 }
 
 export async function resolvePreviewAudioUrl(path: string): Promise<string> {
+  const immediateUrl = resolveImmediatePreviewAudioUrl(path);
+  if (immediateUrl) {
+    return immediateUrl;
+  }
+
+  const base64 = await readAudioBytes(path);
+  return decodeBase64ToBlobUrl(base64, inferAudioMimeType(path));
+}
+
+export async function resolvePreviewAudioBlobUrl(path: string): Promise<string> {
+  const base64 = await readAudioBytes(path);
+  return decodeBase64ToBlobUrl(base64, inferAudioMimeType(path));
+}
+
+export function resolveImmediatePreviewAudioUrl(path: string): string | null {
   if (/^https?:\/\//i.test(path)) {
     return path;
   }
@@ -35,18 +50,17 @@ export async function resolvePreviewAudioUrl(path: string): Promise<string> {
   }
 
   try {
-    const base64 = await readAudioBytes(path);
-    return decodeBase64ToBlobUrl(base64, inferAudioMimeType(path));
-  } catch (error) {
-    // Some installations cannot read paths outside the configured command scope.
-    // Keep the asset protocol as a fallback, but do not use a HEAD response as
-    // proof that WebKit can decode and stream the media body.
-    console.warn("Native audio byte read failed; using the asset URL fallback", error);
+    // Let the native asset protocol stream local tracks. Reading a full song
+    // through IPC first duplicates it as base64, decoded bytes and a Blob in
+    // the WebView, which can stall or terminate the renderer on larger files.
     return convertFileSrc(path);
+  } catch (error) {
+    console.warn("Native asset URL creation failed; deferring to the audio byte fallback", error);
+    return null;
   }
 }
 
-export function revokePreviewAudioUrl(url: string | null): void {
+export function revokePreviewAudioUrl(url: string | null | undefined): void {
   if (url && url.startsWith("blob:")) {
     URL.revokeObjectURL(url);
   }

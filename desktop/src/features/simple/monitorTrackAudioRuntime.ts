@@ -2,6 +2,18 @@ function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
+export function isNativeAssetAudioUrl(url: string | null | undefined): boolean {
+  if (!url) {
+    return false;
+  }
+
+  return /^(?:asset:|https?:\/\/asset\.localhost(?:[:/]|$))/i.test(url);
+}
+
+function requiresAnonymousAudioCors(url: string): boolean {
+  return /^https?:\/\//i.test(url) && !isNativeAssetAudioUrl(url);
+}
+
 export function stopMonitorAudio(audio: HTMLAudioElement | null | undefined): void {
   if (!audio) {
     return;
@@ -53,7 +65,10 @@ export function prepareBackgroundMonitorAudio(
   audio.muted = false;
   audio.defaultMuted = false;
   audio.preload = "auto";
-  audio.crossOrigin = "anonymous";
+  // Tauri's asset protocol is intentionally consumed as a direct media
+  // output. Marking it anonymous can put WebKit into CORS mode and produce a
+  // playing-but-silent element on Linux.
+  audio.crossOrigin = requiresAnonymousAudioCors(playbackUrl) ? "anonymous" : null;
 
   if (audio.src !== playbackUrl) {
     stopMonitorAudio(audio);

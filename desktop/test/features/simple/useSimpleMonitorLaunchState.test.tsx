@@ -26,6 +26,11 @@ const state = vi.hoisted(() => ({
     setIsLaunchingMonitor: vi.fn(),
   },
   executeSimpleMonitorStartRequest: vi.fn(async () => true),
+  primeMonitorTrackPlayback: vi.fn(),
+  disposePrimedMonitorAudio: vi.fn(),
+  resolvePreviewAudioBlobUrl: vi.fn(async (path: string) => `blob:${path}`),
+  resolveImmediatePreviewAudioUrl: vi.fn((path: string) => `asset:${path}`),
+  revokePreviewAudioUrl: vi.fn(),
 }));
 
 vi.mock("../../../src/features/simple/useSimpleMonitorSourceSelector", () => ({
@@ -34,6 +39,17 @@ vi.mock("../../../src/features/simple/useSimpleMonitorSourceSelector", () => ({
 
 vi.mock("../../../src/features/simple/simpleMonitorInteractionRuntime", () => ({
   executeSimpleMonitorStartRequest: state.executeSimpleMonitorStartRequest,
+}));
+
+vi.mock("../../../src/features/simple/monitorTrackPlaybackPrimeRuntime", () => ({
+  primeMonitorTrackPlayback: state.primeMonitorTrackPlayback,
+  disposePrimedMonitorAudio: state.disposePrimedMonitorAudio,
+}));
+
+vi.mock("../../../src/utils/audioPreview", () => ({
+  resolvePreviewAudioBlobUrl: state.resolvePreviewAudioBlobUrl,
+  resolveImmediatePreviewAudioUrl: state.resolveImmediatePreviewAudioUrl,
+  revokePreviewAudioUrl: state.revokePreviewAudioUrl,
 }));
 
 describe("useSimpleMonitorLaunchState", () => {
@@ -49,6 +65,7 @@ describe("useSimpleMonitorLaunchState", () => {
     const { result } = renderHook(() =>
       useSimpleMonitorLaunchState({
         repositories: [],
+        tracks: [],
         isListening: false,
         t: en,
         onResumeAudio,
@@ -95,6 +112,7 @@ describe("useSimpleMonitorLaunchState", () => {
     const { result } = renderHook(() =>
       useSimpleMonitorLaunchState({
         repositories: [],
+        tracks: [],
         isListening: false,
         t: en,
         onResumeAudio,
@@ -112,5 +130,54 @@ describe("useSimpleMonitorLaunchState", () => {
 
     window.requestAnimationFrame = originalRequestAnimationFrame;
     consoleError.mockRestore();
+  });
+
+  it("primes the selected track in the click handler before asynchronous monitor startup", async () => {
+    const order: string[] = [];
+    state.primeMonitorTrackPlayback.mockImplementationOnce(() => {
+      order.push("prime");
+    });
+    state.executeSimpleMonitorStartRequest.mockImplementationOnce(async () => {
+      order.push("start");
+      return true;
+    });
+
+    const { result } = renderHook(() =>
+      useSimpleMonitorLaunchState({
+        repositories: [],
+        tracks: [
+          {
+            id: "track-1",
+            file: {
+              sourcePath: "/missing/original.mp3",
+              storagePath: "/managed/track.mp3",
+              availabilityState: "available",
+            },
+          } as never,
+        ],
+        isListening: false,
+        t: en,
+        onResumeAudio: vi.fn(),
+        onStartMonitoring: vi.fn(),
+      }),
+    );
+
+    act(() => {
+      result.current.setSelectedSoundId("track-1");
+    });
+    await waitFor(() => {
+      expect(result.current.canStartSelectedSource).toBe(true);
+    });
+    await act(async () => {
+      await result.current.handleStartMonitoringRequest();
+    });
+
+    expect(order).toEqual(["prime", "start"]);
+    expect(state.primeMonitorTrackPlayback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: "/managed/track.mp3",
+        playbackUrl: "blob:/managed/track.mp3",
+      }),
+    );
   });
 });

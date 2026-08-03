@@ -36,7 +36,7 @@ export function buildSimpleMonitorScreenControllerCollectionsInput(
 }
 
 export function buildSimpleMonitorScreenControllerLaunchHookArgs(input: {
-  collections: Pick<SimpleMonitorCollectionsState, "safeRepositories">;
+  collections: Pick<SimpleMonitorCollectionsState, "safeRepositories" | "safeTracks">;
   isListening: boolean;
   t: AppTranslations;
   onResumeAudio: NonNullable<SimpleMonitorScreenStateInput["onResumeAudio"]>;
@@ -44,6 +44,7 @@ export function buildSimpleMonitorScreenControllerLaunchHookArgs(input: {
 }) {
   return {
     repositories: input.collections.safeRepositories,
+    tracks: input.collections.safeTracks,
     isListening: input.isListening,
     t: input.t,
     onResumeAudio: input.onResumeAudio,
@@ -139,6 +140,7 @@ export interface BuildSimpleMonitorScreenControllerHookArgsInput {
     | "onDeletePastSession"
     | "onDeleteLibraryTrack"
     | "audioStatus"
+    | "audioContext"
   >;
   t: AppTranslations;
   nowMs: number;
@@ -167,6 +169,7 @@ export function buildSimpleMonitorScreenControllerHookBaseArgs(
     onDeletePastSession: input.state.onDeletePastSession,
     onDeleteLibraryTrack: input.state.onDeleteLibraryTrack,
     audioStatus: input.state.audioStatus,
+    audioContext: input.state.audioContext,
   };
 }
 

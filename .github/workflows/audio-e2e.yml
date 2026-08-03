@@ -1,0 +1,65 @@
+name: Native Audio E2E
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"
+
+jobs:
+  linux-native-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install native desktop and audio dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            pipewire \
+            pipewire-pulse \
+            pulseaudio-utils \
+            wireplumber \
+            xvfb
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm ci
+      - name: Build native debug application
+        working-directory: desktop
+        run: npm run tauri -- build --debug --no-bundle --features wdio
+      - name: Native shell smoke test
+        working-directory: desktop
+        run: xvfb-run -a npm run e2e:native -- --spec ./e2e/native/native-shell.e2e.ts
+      - name: Capture and validate real PipeWire output
+        working-directory: desktop
+        run: |
+          dbus-run-session -- bash -c '
+            pipewire &
+            pipewire-pulse &
+            wireplumber &
+            sleep 3
+            xvfb-run -a bash ./scripts/run-pipewire-audio-e2e.sh
+          '
+      - name: Upload native audio evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-audio-e2e-linux
+          path: |
+            desktop/artifacts/audio-e2e
+            desktop/artifacts/wdio

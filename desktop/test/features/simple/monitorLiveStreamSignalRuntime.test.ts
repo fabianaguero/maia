@@ -243,6 +243,25 @@ describe("monitorLiveStreamSignalRuntime", () => {
     expect(shouldSuppress).toBe(false);
   });
 
+  it("does not emit warning or error accents when no anomaly was detected", () => {
+    const shouldEmit = shouldEmitMonitorCueAccent({
+      update: {
+        ...baseUpdate,
+        anomalyCount: 0,
+        anomalyMarkers: [],
+        levelCounts: { warn: 1, error: 1 },
+      },
+      cueBatch: baseUpdate.sonificationCues,
+      controls: DEFAULT_MONITOR_DECK_CONTROLS,
+      hasMeaningfulUpdate: true,
+      hasBackgroundTrack: true,
+      lastCueAccentAtMs: 0,
+      nowMs: DEFAULT_MONITOR_DECK_CONTROLS.cueCooldownMs + 10,
+    });
+
+    expect(shouldEmit).toBe(false);
+  });
+
   it("suppresses cue accents when the update is not meaningful, the burst is too dense, or cooldown is active", () => {
     const tooBursted = shouldEmitMonitorCueAccent({
       update: {

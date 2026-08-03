@@ -45,6 +45,23 @@ describe("monitorAudioMutation", () => {
     expect(plan.deckGain).toBeLessThan(1);
   });
 
+  it("keeps warning and error traffic neutral without an explicit anomaly", () => {
+    const plan = buildMonitorTrackMutationPlan(
+      {
+        lineCount: 8,
+        anomalyCount: 0,
+        levelCounts: { info: 4, warn: 3, error: 1 },
+        anomalyMarkers: [],
+      },
+      0.4,
+    );
+
+    expect(plan.mode).toBe("neutral");
+    expect(plan.filterHz).toBe(18000);
+    expect(plan.driveWet).toBe(0.0001);
+    expect(plan.deckGain).toBe(1);
+  });
+
   it("detects clustered markers as a burst", () => {
     const burst = resolveBurstFactor([
       { eventIndex: 10, level: "warn", component: "svc", excerpt: "a" },

@@ -88,4 +88,24 @@ describe("monitorTrackMutationRuntime", () => {
     expect(softAdjusted.gateFloor).toBeNull();
     expect(softAdjusted.transitionSec).toBeGreaterThan(tightAdjusted.transitionSec);
   });
+
+  it("keeps clean traffic at the exact neutral deck settings", () => {
+    const adjusted = buildAdjustedMonitorTrackMutationPlan({
+      plan: {
+        ...basePlan,
+        mode: "neutral",
+        outputGain: 0.82,
+      },
+      controls: DEFAULT_MONITOR_DECK_CONTROLS,
+    });
+
+    expect(adjusted.filterHz).toBe(18000);
+    expect(adjusted.filterQ).toBe(1);
+    expect(adjusted.outputGain).toBe(DEFAULT_MONITOR_DECK_CONTROLS.masterVolume);
+    expect(adjusted.dryGain).toBe(1);
+    expect(adjusted.driveWet).toBe(0.0001);
+    expect(adjusted.deckGain).toBe(1);
+    expect(adjusted.playbackRate).toBe(1);
+    expect(adjusted.gateFloor).toBeNull();
+  });
 });

@@ -70,8 +70,7 @@ export function buildMonitorTrackMutationPlan(
   const burstFactor = resolveBurstFactor(update.anomalyMarkers);
   const anomalyRatio = clamp01((update.anomalyCount ?? 0) / lineCount);
   const severityRatio = clamp01((warnCount * 0.45 + errorCount) / lineCount);
-  const hasAlertSignal =
-    (update.anomalyCount ?? 0) > 0 || warnCount > 0 || errorCount > 0 || burstFactor > 0.18;
+  const hasAlertSignal = (update.anomalyCount ?? 0) > 0 || (update.anomalyMarkers?.length ?? 0) > 0;
 
   if (!hasAlertSignal) {
     return {

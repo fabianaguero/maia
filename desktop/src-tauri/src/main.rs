@@ -8234,7 +8234,10 @@ fn main() {
     eprintln!("═══════════════════════════════════════════════════════");
     eprintln!("[MAIA:Rust] Desktop app starting — eprintln! verified");
     eprintln!("═══════════════════════════════════════════════════════");
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(feature = "wdio")]
+    let builder = builder.plugin(tauri_plugin_wdio_webdriver::init());
+    builder
         .manage(Arc::new(Mutex::new(SessionRegistry::default())))
         .setup(|app| {
             build_tray(app)?;

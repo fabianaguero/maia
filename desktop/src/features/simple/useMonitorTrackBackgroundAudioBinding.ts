@@ -5,6 +5,7 @@ import { resolvePreviewAudioUrl } from "../../utils/audioPreview";
 import { resolvePlayableTrackPath } from "../../utils/track";
 import { shouldBindMonitorBackgroundTrack } from "./monitorTrackAudioOrchestrationRuntime";
 import { applyMonitorTrackBackgroundBindingState } from "./monitorTrackBackgroundAudioControllerRuntime";
+import { consumePrimedMonitorAudio } from "./monitorTrackPlaybackPrimeRuntime";
 
 interface UseMonitorTrackBackgroundAudioBindingInput {
   audioContext: AudioContext | null;
@@ -49,6 +50,25 @@ export function useMonitorTrackBackgroundAudioBinding({
 
       const playablePath = resolvePlayableTrackPath(activeTrack);
       if (!playablePath) {
+        return;
+      }
+
+      const primedAudio = consumePrimedMonitorAudio(playablePath);
+      if (primedAudio) {
+        backgroundAudioRef.current = primedAudio.audio;
+        backgroundAudioUrlRef.current = primedAudio.playbackUrl;
+        backgroundAudioPathRef.current = playablePath;
+        if (audioContext?.state === "suspended") {
+          await audioContext.resume();
+        }
+        if (audioContext?.state === "running") {
+          ensureBackgroundGraph(primedAudio.audio, audioContext);
+        }
+        if (primedAudio.audio.paused || primedAudio.audio.ended) {
+          void primedAudio.audio.play().catch((error) => {
+            console.warn("Primed monitor track resume failed", error);
+          });
+        }
         return;
       }
 
