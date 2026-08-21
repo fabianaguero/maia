@@ -130,7 +130,6 @@ describe("useSimpleMonitorDeckLiveControllerSlices", () => {
       waveformAnomalies: [],
       selectedAnomalyId: "anomaly-1",
       setSelectedAnomalyId: vi.fn(),
-      simulateLog: vi.fn(),
     });
   });
 

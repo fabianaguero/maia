@@ -42,7 +42,6 @@ export function drawMonitorDeckCanvasLayers({
   const scene = buildMonitorDeckCanvasScenePlan({ state, width, height });
   drawMonitorDeckBackgroundLane(context, state, scene);
   drawMonitorDeckTrackLane(context, state, width, scene);
-  drawMonitorDeckLogLane(context, state, width, scene);
   drawMonitorDeckOverlayLane({
     context,
     state,
@@ -52,4 +51,7 @@ export function drawMonitorDeckCanvasLayers({
     trackWaveProgress: anomalyWaveProgress,
     scene,
   });
+  // Keep measured stream activity above the reactive anomaly wash. The
+  // interactive anomaly markers remain a separate DOM layer above the canvas.
+  drawMonitorDeckLogLane(context, state, width, scene);
 }

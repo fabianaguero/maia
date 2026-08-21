@@ -89,13 +89,38 @@ describe("monitorDeckAnomalyRuntime", () => {
     );
 
     expect(empty).toEqual([
-      { level: 0.08, heat: 0 },
-      { level: 0.08, heat: 0 },
-      { level: 0.08, heat: 0 },
+      { level: 0, heat: 0 },
+      { level: 0, heat: 0 },
+      { level: 0, heat: 0 },
     ]);
     expect(sampled[0]).toEqual({ level: 0.07142857142857142, heat: 0 });
     expect(sampled[1]).toEqual({ level: 0.7857142857142857, heat: 0.5 });
     expect(sampled[2]).toEqual({ level: 1, heat: 1 });
+  });
+
+  it("places a timestamped stream peak on the same wall-clock axis as anomaly markers", () => {
+    const sampled = sampleLogWaveOverlay(
+      [{ val: 140, heat: 1, observedAtMs: 100_000 }],
+      401,
+      110_000,
+    );
+    expect(sampled[100]).toEqual({ level: 1, heat: 1 });
+    expect(sampled[96]?.level).toBe(0);
+    expect(sampled[104]?.level).toBe(0);
+  });
+
+  it("draws timestamped stream windows as bounded buckets instead of artificial decay tails", () => {
+    const sampled = sampleLogWaveOverlay(
+      [{ val: 112, heat: 0.8, observedAtMs: 100_000 }],
+      401,
+      110_000,
+    );
+
+    expect(sampled[100]!.level).toBeCloseTo(0.8, 4);
+    expect(sampled[98]!.level).toBeCloseTo(0.8, 4);
+    expect(sampled[102]!.level).toBeCloseTo(0.8, 4);
+    expect(sampled[104]!.level).toBe(0);
+    expect(sampled[96]!.level).toBe(0);
   });
 
   it("builds derived deck state for bounded and unbounded timeline contexts", () => {
@@ -163,8 +188,8 @@ describe("monitorDeckAnomalyRuntime", () => {
     const thirtySecondsLater = buildMonitorDeckDerivedState({ ...input, nowMs: 130_000 });
 
     expect(atArrival.waveformAnomalies[0]?.progress).toBe(1);
-    expect(thirtySecondsLater.waveformAnomalies[0]?.progress).toBeCloseTo(0.75);
-    expect(thirtySecondsLater.selectedDeckMarker?.progress).toBeCloseTo(0.75);
-    expect(thirtySecondsLater.overviewAnomalyMarkers[0]?.progress).toBeCloseTo(0.75);
+    expect(thirtySecondsLater.waveformAnomalies[0]?.progress).toBeCloseTo(0.25);
+    expect(thirtySecondsLater.selectedDeckMarker?.progress).toBeCloseTo(0.25);
+    expect(thirtySecondsLater.overviewAnomalyMarkers[0]?.progress).toBeCloseTo(0.25);
   });
 });

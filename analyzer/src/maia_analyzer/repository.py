@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from .adaptive_stream import score_stream_window
 from .presets import get_preset as get_style_preset
 from .stream import ingest_lines
 
@@ -93,6 +94,7 @@ def analyze_repository(
                 from_offset=options.get("logTailFromOffset"),
                 to_offset=options.get("logTailToOffset"),
                 live_mode=bool(options.get("logTailLiveMode", False)),
+                options=options,
             )
         return _analyze_log_file(source_path)
 
@@ -129,6 +131,7 @@ def _analyze_log_chunk(
     from_offset: Any = None,
     to_offset: Any = None,
     live_mode: bool = False,
+    options: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
     log_path = Path(source_path).expanduser().resolve()
     if not log_path.is_file() and not live_mode:
@@ -145,6 +148,7 @@ def _analyze_log_chunk(
         live_mode=live_mode,
         from_offset=_coerce_non_negative_int(from_offset),
         to_offset=_coerce_non_negative_int(to_offset),
+        options=options,
     )
 
 
@@ -507,6 +511,35 @@ def _summarize_log_signal(
     if live_mode:
         metrics["logTailFromOffset"] = from_offset
         metrics["logTailToOffset"] = to_offset
+        session_id = str((options or {}).get("streamSessionId") or log_path)
+        adapter_kind = str((options or {}).get("streamAdapterKind") or "file")
+        adaptive_signal = score_stream_window(session_id, adapter_kind, metrics)
+        metrics["adaptiveSignal"] = adaptive_signal
+        if (
+            adaptive_signal["baselineReady"]
+            and adaptive_signal["modelScore"] >= 0.82
+            and not anomaly_markers
+            and event_records
+        ):
+            adaptive_record = event_records[-1]
+            adaptive_record["anomaly"] = True
+            adaptive_record["level"] = "warn"
+            anomaly_markers.append(
+                {
+                    "eventIndex": adaptive_record["eventIndex"],
+                    "level": "warn",
+                    "component": f"adaptive:{adaptive_signal['profile']}",
+                    "excerpt": adaptive_record["excerpt"],
+                }
+            )
+            anomaly_count = 1
+            metrics["anomalyCount"] = anomaly_count
+            metrics["anomalyRatio"] = round(1 / max(1, non_empty_line_count), 3)
+            warnings = [
+                warning
+                for warning in warnings
+                if not warning.startswith("No anomaly keywords were detected.")
+            ]
 
     tags = ["repo-analysis", "log-file", f"dominant:{dominant_level}"]
     if anomaly_count > 0:

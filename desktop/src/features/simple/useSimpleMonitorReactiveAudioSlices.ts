@@ -1,11 +1,15 @@
 import { useEffectEvent } from "react";
 
 import type { MonitorDeckControls } from "./monitorDeckControls";
+import type { MonitorCueBatch } from "./monitorCueBatchTypes";
 import type { MonitorTrackMutationInput } from "./monitorAudioMutation";
 import {
   applySimpleMonitorTrackMutationRefState,
+  buildSimpleMonitorCueBatchPlaybackState,
+  buildSimpleMonitorTestTonePlaybackState,
   resolveSimpleMonitorBackgroundGraphState,
 } from "./simpleMonitorReactiveAudioHookRuntime";
+import { playSimpleMonitorVoicePlans } from "./simpleMonitorReactiveAudioPlaybackRuntime";
 import { applyMonitorReactiveAudioPlan } from "./simpleMonitorReactiveAudioRuntime";
 import { useSimpleMonitorReactiveAudioRefs } from "./useSimpleMonitorReactiveAudioRefs";
 
@@ -28,11 +32,21 @@ export function useSimpleMonitorReactiveAudioSlices({
     });
 
   const playTestTone = useEffectEvent(() => {
-    return;
+    const playback = buildSimpleMonitorTestTonePlaybackState({
+      audioContext: audioContextRef.current,
+      masterVolume: deckControlsRef.current.masterVolume,
+    });
+    if (playback) playSimpleMonitorVoicePlans(playback.context, playback.voicePlans);
   });
 
-  const playCueBatch = useEffectEvent(() => {
-    return;
+  const playCueBatch = useEffectEvent((cues: MonitorCueBatch) => {
+    const playback = buildSimpleMonitorCueBatchPlaybackState({
+      audioContext: audioContextRef.current,
+      cues,
+      masterVolume: deckControlsRef.current.masterVolume,
+      hasBackgroundGraph: Boolean(backgroundGraphRef.current),
+    });
+    if (playback) playSimpleMonitorVoicePlans(playback.context, playback.voicePlans);
   });
 
   const ensureBackgroundGraph = useEffectEvent((audio: HTMLAudioElement, context: AudioContext) => {

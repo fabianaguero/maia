@@ -14,7 +14,7 @@ vi.mock("../../../src/i18n/I18nContext", () => ({
     workspace: "Maia",
     simpleMode: {
       monitor: {
-        waitingHandshake: "Waiting for stream handshake",
+        waitingFirstData: "Waiting for the first data window",
         showFullStream: "Show full stream",
         filterAnomalies: "Focus anomaly rows",
       },
@@ -41,6 +41,7 @@ describe("MonitorActiveHeader", () => {
         monitorSourcePath="gcp-cloud-run://project/services"
         statusLabel="Connecting stream"
         statusTone="pending"
+        showFirstDataWait={true}
         isAnomalyFilterActive={false}
         metrics={[
           { key: "anomalies", label: "Anomalies", value: "4", tone: "alert" },
@@ -51,7 +52,7 @@ describe("MonitorActiveHeader", () => {
       />,
     );
 
-    expect(screen.getByText("Waiting for stream handshake")).toBeInTheDocument();
+    expect(screen.getByText("Waiting for the first data window")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "End session" })).toHaveTextContent("Stop");
     expect(screen.getByTitle("Focus anomaly rows")).toBeInTheDocument();
 
@@ -69,6 +70,7 @@ describe("MonitorActiveHeader", () => {
         monitorSourcePath="/logs/visits-service.log"
         statusLabel="System active"
         statusTone="live"
+        showFirstDataWait={false}
         isAnomalyFilterActive={true}
         metrics={[{ key: "anomalies", label: "Anomalies", value: "2", tone: "alert" }]}
         onToggleAnomalyFilter={vi.fn()}
@@ -77,6 +79,25 @@ describe("MonitorActiveHeader", () => {
     );
 
     expect(screen.getByTitle("Show full stream")).toBeInTheDocument();
-    expect(screen.queryByText("Waiting for stream handshake")).not.toBeInTheDocument();
+    expect(screen.queryByText("Waiting for the first data window")).not.toBeInTheDocument();
+  });
+
+  it("does not show first-response copy for a connected stream between events", () => {
+    render(
+      <MonitorActiveHeader
+        monitorSourceTitle="visits-service"
+        monitorSourcePath="/logs/visits-service.log"
+        statusLabel="Monitor active · waiting for data"
+        statusTone="live"
+        showFirstDataWait={false}
+        isAnomalyFilterActive={false}
+        metrics={[]}
+        onToggleAnomalyFilter={vi.fn()}
+        onStop={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Monitor active · waiting for data")).toBeInTheDocument();
+    expect(screen.queryByText("Waiting for the first data window")).not.toBeInTheDocument();
   });
 });

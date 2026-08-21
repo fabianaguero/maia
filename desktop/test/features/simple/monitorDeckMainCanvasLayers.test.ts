@@ -173,9 +173,9 @@ describe("monitorDeckMainCanvasLayers", () => {
     expect(context.fillRect).toHaveBeenCalled();
     expect(drawTrackEnergyBand).not.toHaveBeenCalled();
     expect(drawPhraseRibbon).not.toHaveBeenCalled();
-    expect(drawSingleSidedWaveform).toHaveBeenCalledTimes(2);
+    expect(drawSingleSidedWaveform).toHaveBeenCalledTimes(1);
     expect(drawRekordboxWaveformBars).toHaveBeenCalledTimes(2);
-    expect(drawWaveContour).toHaveBeenCalledTimes(2);
+    expect(drawWaveContour).toHaveBeenCalledTimes(1);
     expect(context.beginPath).toHaveBeenCalledTimes(1);
     expect(context.stroke).toHaveBeenCalledTimes(1);
     expect(drawQuantizedLogBlocks).not.toHaveBeenCalled();
@@ -194,6 +194,9 @@ describe("monitorDeckMainCanvasLayers", () => {
       state.layout.logBaseY,
       state.layout.logAmplitude,
       state.palette,
+    );
+    expect(drawAnomalyWash.mock.invocationCallOrder[0]).toBeLessThan(
+      drawSingleSidedWaveform.mock.invocationCallOrder[0]!,
     );
     expect(drawSelectedMarkerBeam).toHaveBeenCalledWith(
       context,

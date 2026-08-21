@@ -41,8 +41,8 @@ const liveLines: MonitorLogLine[] = [
 describe("simpleMonitorInteractionRuntime", () => {
   it("recognizes when the live tail should stay pinned", () => {
     expect(shouldPinMonitorTail(4)).toBe(true);
-    expect(shouldPinMonitorTail(8)).toBe(true);
-    expect(shouldPinMonitorTail(14)).toBe(false);
+    expect(shouldPinMonitorTail(48)).toBe(true);
+    expect(shouldPinMonitorTail(49)).toBe(false);
   });
 
   it("builds a focus sync plan when the selected anomaly exists", () => {

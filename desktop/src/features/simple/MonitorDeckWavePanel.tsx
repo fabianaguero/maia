@@ -52,6 +52,7 @@ export function MonitorDeckWavePanel({
           onOverviewAnomalyPointerDown={onOverviewAnomalyPointerDown}
           label={viewModel.overview.label}
           sublabel={viewModel.overview.sublabel}
+          currentViewLabel={viewModel.overview.currentViewLabel}
         />
         <MonitorDeckWaveStage
           waveformCanvasRef={waveformCanvasRef}

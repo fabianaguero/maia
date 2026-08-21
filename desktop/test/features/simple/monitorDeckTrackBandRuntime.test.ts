@@ -1,13 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-const drawTrackEnergyBand = vi.fn();
-const drawPhraseRibbon = vi.fn();
 const fillVerticalGradientRect = vi.fn();
-
-vi.mock("../../../src/features/simple/monitorDeckCanvasDrawRuntime", () => ({
-  drawTrackEnergyBand: (...args: unknown[]) => drawTrackEnergyBand(...args),
-  drawPhraseRibbon: (...args: unknown[]) => drawPhraseRibbon(...args),
-}));
 
 vi.mock("../../../src/features/simple/monitorDeckCanvasGradientRuntime", () => ({
   fillVerticalGradientRect: (...args: unknown[]) => fillVerticalGradientRect(...args),
@@ -17,7 +10,7 @@ import { drawMonitorDeckTrackBand } from "../../../src/features/simple/monitorDe
 import type { MonitorDeckMainCanvasState } from "../../../src/features/simple/monitorDeckMainCanvasRuntime";
 
 describe("monitorDeckTrackBandRuntime", () => {
-  it("draws the track glow, energy band and phrase ribbon", () => {
+  it("draws the track glow behind the unified waveform lane", () => {
     const context = {} as CanvasRenderingContext2D;
     const state = {
       palette: { id: "palette" },
@@ -40,22 +33,6 @@ describe("monitorDeckTrackBandRuntime", () => {
       context,
       scene.track.glowRect,
       scene.track.glowStops,
-    );
-    expect(drawTrackEnergyBand).toHaveBeenCalledWith(
-      context,
-      state.trackWaveSamples,
-      640,
-      10,
-      20,
-      state.palette,
-    );
-    expect(drawPhraseRibbon).toHaveBeenCalledWith(
-      context,
-      state.trackWaveSamples,
-      640,
-      30,
-      12,
-      state.palette,
     );
   });
 });

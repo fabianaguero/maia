@@ -5,6 +5,7 @@ import { resolvePreviewAudioUrl } from "../../utils/audioPreview";
 import { resolvePlayableTrackPath } from "../../utils/track";
 import { shouldBindMonitorBackgroundTrack } from "./monitorTrackAudioOrchestrationRuntime";
 import { applyMonitorTrackBackgroundBindingState } from "./monitorTrackBackgroundAudioControllerRuntime";
+import { consumePrimedMonitorAudio } from "./monitorTrackPlaybackPrimeRuntime";
 
 interface UseMonitorTrackBackgroundAudioBindingInput {
   audioContext: AudioContext | null;
@@ -52,11 +53,36 @@ export function useMonitorTrackBackgroundAudioBinding({
         return;
       }
 
+      const primedAudio = consumePrimedMonitorAudio(playablePath);
+      if (primedAudio) {
+        backgroundAudioRef.current = primedAudio.audio;
+        backgroundAudioUrlRef.current = primedAudio.playbackUrl;
+        backgroundAudioPathRef.current = playablePath;
+        if (audioContext?.state === "suspended") {
+          await audioContext.resume();
+        }
+        if (audioContext?.state === "running") {
+          ensureBackgroundGraph(primedAudio.audio, audioContext);
+        }
+        if (primedAudio.audio.paused || primedAudio.audio.ended) {
+          void primedAudio.audio.play().catch((error) => {
+            console.warn("Primed monitor track resume failed", error);
+          });
+        }
+        return;
+      }
+
       if (
         backgroundAudioRef.current &&
         backgroundAudioPathRef.current === playablePath &&
         backgroundAudioUrlRef.current
       ) {
+        if (audioContext?.state === "suspended") {
+          await audioContext.resume();
+        }
+        if (audioContext?.state === "running") {
+          ensureBackgroundGraph(backgroundAudioRef.current, audioContext);
+        }
         if (backgroundAudioRef.current.paused || backgroundAudioRef.current.ended) {
           void backgroundAudioRef.current.play().catch((error) => {
             console.warn("Simple monitor background resume failed", error);
@@ -84,6 +110,17 @@ export function useMonitorTrackBackgroundAudioBinding({
       backgroundAudioRef.current = bindingState.backgroundAudio;
       backgroundAudioUrlRef.current = bindingState.backgroundAudioUrl;
       backgroundAudioPathRef.current = playablePath;
+      if (audioContext?.state === "suspended") {
+        await audioContext.resume();
+      }
+      if (audioContext?.state === "running") {
+        ensureBackgroundGraph(bindingState.backgroundAudio, audioContext);
+      }
+      if (bindingState.backgroundAudio.paused) {
+        await bindingState.backgroundAudio.play().catch((error) => {
+          console.warn("Simple monitor background playback retry failed", error);
+        });
+      }
     };
 
     void bindBackgroundTrack();

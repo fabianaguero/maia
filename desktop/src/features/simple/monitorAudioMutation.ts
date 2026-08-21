@@ -3,7 +3,7 @@ import type { LiveLogMarker, LiveLogStreamUpdate } from "../../types/monitor";
 export type MonitorTrackMutationInput = Pick<
   LiveLogStreamUpdate,
   "lineCount" | "anomalyCount" | "levelCounts" | "anomalyMarkers"
->;
+> & { scheduledAtAudioTime?: number };
 
 export interface MonitorTrackMutationPlan {
   mode: "neutral" | "alert";
@@ -21,6 +21,7 @@ export interface MonitorTrackMutationPlan {
   recoverAtOffsetSec: number;
   transitionSec: number;
   gateFloor: number | null;
+  scheduledAtAudioTime: number | null;
 }
 
 function clamp01(value: number): number {
@@ -69,8 +70,7 @@ export function buildMonitorTrackMutationPlan(
   const burstFactor = resolveBurstFactor(update.anomalyMarkers);
   const anomalyRatio = clamp01((update.anomalyCount ?? 0) / lineCount);
   const severityRatio = clamp01((warnCount * 0.45 + errorCount) / lineCount);
-  const hasAlertSignal =
-    (update.anomalyCount ?? 0) > 0 || warnCount > 0 || errorCount > 0 || burstFactor > 0.18;
+  const hasAlertSignal = (update.anomalyCount ?? 0) > 0 || (update.anomalyMarkers?.length ?? 0) > 0;
 
   if (!hasAlertSignal) {
     return {
@@ -89,6 +89,7 @@ export function buildMonitorTrackMutationPlan(
       recoverAtOffsetSec: 0.22,
       transitionSec: 0.18,
       gateFloor: null,
+      scheduledAtAudioTime: update.scheduledAtAudioTime ?? null,
     };
   }
 
@@ -122,5 +123,6 @@ export function buildMonitorTrackMutationPlan(
     recoverAtOffsetSec: 2.6 + burstFactor * 1.8,
     transitionSec: sustainedBurst ? 0.38 : 0.26,
     gateFloor,
+    scheduledAtAudioTime: update.scheduledAtAudioTime ?? null,
   };
 }

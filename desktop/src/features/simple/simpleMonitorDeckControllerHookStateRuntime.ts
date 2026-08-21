@@ -13,7 +13,7 @@ export function buildSimpleMonitorDeckControllerHookState(input: {
   isMonitorActive: boolean;
   liveLines: MonitorLogLine[];
   selectedAnomalyId: string | null;
-  simulateLog: () => void;
+  lastInputAtMs: number | null;
   terminalLinesRef: BuildSimpleMonitorDeckHookStateArgs["terminalLinesRef"];
   onTerminalScroll: BuildSimpleMonitorDeckHookStateArgs["onTerminalScroll"];
   registerLineRef: BuildSimpleMonitorDeckHookStateArgs["registerLineRef"];
@@ -51,7 +51,7 @@ export function buildSimpleMonitorDeckControllerHookState(input: {
     isMonitorActive: input.isMonitorActive,
     liveLines: input.liveLines,
     selectedAnomalyId: input.selectedAnomalyId,
-    simulateLog: input.simulateLog,
+    lastInputAtMs: input.lastInputAtMs,
     terminalLinesRef: input.terminalLinesRef,
     onTerminalScroll: input.onTerminalScroll,
     registerLineRef: input.registerLineRef,

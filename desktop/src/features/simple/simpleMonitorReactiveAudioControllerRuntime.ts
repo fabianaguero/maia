@@ -1,6 +1,7 @@
 import type { MonitorDeckControls } from "./monitorDeckControls";
 import type { MonitorTrackMutationInput, MonitorTrackMutationPlan } from "./monitorAudioMutation";
 import type { BackgroundTrackGraph } from "./simpleMonitorReactiveAudioRuntime";
+import { isNativeAssetAudioUrl } from "./monitorTrackAudioRuntime";
 import { createDriveCurve } from "./monitorTrackMutationRuntime";
 import { shouldReuseSimpleMonitorBackgroundGraph } from "./simpleMonitorReactiveAudioOrchestrationRuntime";
 
@@ -15,6 +16,15 @@ export function ensureSimpleMonitorBackgroundGraphState(input: {
   masterVolume: number;
   logger: SimpleMonitorReactiveAudioControllerLogger;
 }): BackgroundTrackGraph | null {
+  const mediaUrl = input.audio.currentSrc || input.audio.src;
+  if (isNativeAssetAudioUrl(mediaUrl)) {
+    // MediaElementSourceNode deliberately emits silence for cross-origin
+    // media. Tauri asset URLs can be treated that way by WebKitGTK even while
+    // currentTime advances, so keep local tracks on the element's direct
+    // output instead of routing them through Web Audio.
+    return null;
+  }
+
   if (
     shouldReuseSimpleMonitorBackgroundGraph({
       existing: input.existing,

@@ -5,7 +5,6 @@ import type { LiveLogStreamUpdate } from "../../../src/types/monitor";
 import {
   advanceActiveLogSignalBuffer,
   advanceIdleLogSignalBuffer,
-  advanceSimulatedLogSignalBuffer,
   createMonitorSignalBuffer,
   shouldEmitMonitorCueAccent,
 } from "../../../src/features/simple/monitorLiveStreamSignalRuntime";
@@ -65,15 +64,13 @@ describe("monitorLiveStreamSignalRuntime", () => {
       idleMix: 0.34,
       effectiveBpm: 126,
     });
-    const simulated = advanceSimulatedLogSignalBuffer(seed, "warn");
 
-    expect(activeBuffer[60]?.val).toBeGreaterThan(14);
+    expect(activeBuffer[60]?.val).toBe(0);
     expect(activeBuffer[60]?.heat).toBeGreaterThan(0);
-    expect(idleBuffer[60]?.val).not.toBe(20);
-    expect(simulated[60]?.heat).toBeGreaterThan(0);
+    expect(idleBuffer).toBe(seed);
   });
 
-  it("falls back to idle/random shaping when no cues or anomalies are present", () => {
+  it("does not synthesize activity when no stream observations are present", () => {
     const seed = createMonitorSignalBuffer(120, { val: 22, heat: 0.4 });
 
     const activeBuffer = advanceActiveLogSignalBuffer({
@@ -90,13 +87,10 @@ describe("monitorLiveStreamSignalRuntime", () => {
       idleMix: 0.4,
       effectiveBpm: null,
     });
-    const simulatedInfo = advanceSimulatedLogSignalBuffer(seed, "info");
 
-    expect(activeBuffer[60]?.val).toBeGreaterThan(14);
-    expect(activeBuffer[60]?.heat).toBeLessThan(0.4);
-    expect(idleBuffer[60]?.val).toBeGreaterThan(0);
-    expect(idleBuffer[60]?.heat).toBeLessThan(seed[60]!.heat);
-    expect(simulatedInfo[60]).toEqual({ val: 40, heat: 0 });
+    expect(activeBuffer[60]?.val).toBe(0);
+    expect(activeBuffer[60]?.heat).toBe(0);
+    expect(idleBuffer).toBe(seed);
   });
 
   it("derives active heat from anomaly markers even when no cue batch is present", () => {
@@ -116,8 +110,33 @@ describe("monitorLiveStreamSignalRuntime", () => {
       anomalyMix: 0.9,
     });
 
-    expect(anomalyOnlyBuffer[60]?.val).toBeGreaterThan(20);
+    expect(anomalyOnlyBuffer[60]?.val).toBe(0);
     expect(anomalyOnlyBuffer[60]?.heat).toBeGreaterThan(0);
+  });
+
+  it("does not accelerate the stream timeline when several batches arrive in one time bucket", () => {
+    const seed = createMonitorSignalBuffer(120, { val: 10, heat: 0 });
+    const first = advanceActiveLogSignalBuffer({
+      previous: seed,
+      cueBatch: baseUpdate.sonificationCues,
+      anomalyMarkers: baseUpdate.anomalyMarkers,
+      reactivityMix: 0.7,
+      anomalyMix: 0.8,
+      nowMs: 10_000,
+    });
+    const second = advanceActiveLogSignalBuffer({
+      previous: first,
+      cueBatch: [],
+      anomalyMarkers: [],
+      lineCount: 4,
+      reactivityMix: 0.7,
+      anomalyMix: 0.8,
+      nowMs: 10_200,
+    });
+
+    expect(second[59]?.observedAtMs).toBeUndefined();
+    expect(second[60]?.observedAtMs).toBe(10_000);
+    expect(second[60]?.heat).toBe(first[60]?.heat);
   });
 
   it("keeps active heat at zero when cues exist without anomaly markers", () => {
@@ -139,8 +158,60 @@ describe("monitorLiveStreamSignalRuntime", () => {
       anomalyMix: 0.5,
     });
 
-    expect(cueOnlyBuffer[60]?.val).toBeGreaterThan(20);
-    expect(cueOnlyBuffer[60]?.heat).toBeLessThan(seed[60]!.heat);
+    expect(cueOnlyBuffer[60]?.val).toBe(0);
+    expect(cueOnlyBuffer[60]?.heat).toBe(0);
+  });
+
+  it("keeps adaptive scores out of the raw input waveform", () => {
+    const seed = createMonitorSignalBuffer(120, { val: 10, heat: 0 });
+    const adaptiveBuffer = advanceActiveLogSignalBuffer({
+      previous: seed,
+      cueBatch: [],
+      anomalyMarkers: [],
+      lineCount: 1,
+      reactivityMix: 0.5,
+      anomalyMix: 0.5,
+      adaptiveSignal: {
+        profile: "static-analysis",
+        activityScore: 0.75,
+        anomalyScore: 0.6,
+        modelScore: 0.5,
+        modelConfidence: 1,
+        baselineReady: true,
+        learnedWindow: false,
+        topContributors: ["error_ratio"],
+      },
+    });
+
+    expect(adaptiveBuffer[60]?.val).toBe(6);
+    expect(adaptiveBuffer[60]?.heat).toBe(0);
+  });
+
+  it("never hides observed input volume behind a lower adaptive score", () => {
+    const seed = createMonitorSignalBuffer();
+    const buffer = advanceActiveLogSignalBuffer({
+      previous: seed,
+      cueBatch: [],
+      anomalyMarkers: [],
+      lineCount: 17,
+      errorCount: 1,
+      warningCount: 0,
+      reactivityMix: 0.5,
+      anomalyMix: 0.5,
+      adaptiveSignal: {
+        profile: "runtime-log",
+        activityScore: 0.05,
+        anomalyScore: 0.02,
+        modelScore: 0,
+        modelConfidence: 0.2,
+        baselineReady: false,
+        learnedWindow: true,
+        topContributors: [],
+      },
+    });
+
+    expect(buffer[60]?.val).toBe(102);
+    expect(buffer[60]?.heat).toBeGreaterThan(0.05);
   });
 
   it("emits cue accents only when anomaly pressure and cooldown allow it", () => {
@@ -170,6 +241,25 @@ describe("monitorLiveStreamSignalRuntime", () => {
 
     expect(shouldEmit).toBe(true);
     expect(shouldSuppress).toBe(false);
+  });
+
+  it("does not emit warning or error accents when no anomaly was detected", () => {
+    const shouldEmit = shouldEmitMonitorCueAccent({
+      update: {
+        ...baseUpdate,
+        anomalyCount: 0,
+        anomalyMarkers: [],
+        levelCounts: { warn: 1, error: 1 },
+      },
+      cueBatch: baseUpdate.sonificationCues,
+      controls: DEFAULT_MONITOR_DECK_CONTROLS,
+      hasMeaningfulUpdate: true,
+      hasBackgroundTrack: true,
+      lastCueAccentAtMs: 0,
+      nowMs: DEFAULT_MONITOR_DECK_CONTROLS.cueCooldownMs + 10,
+    });
+
+    expect(shouldEmit).toBe(false);
   });
 
   it("suppresses cue accents when the update is not meaningful, the burst is too dense, or cooldown is active", () => {

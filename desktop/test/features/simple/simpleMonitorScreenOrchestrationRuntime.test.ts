@@ -144,6 +144,7 @@ describe("simpleMonitorScreenOrchestrationRuntime", () => {
 
     const launchInput = buildSimpleMonitorLaunchStateInput({
       repositories,
+      tracks: safeTracks,
       isListening: false,
       t: en,
       onResumeAudio: vi.fn(),
@@ -166,6 +167,7 @@ describe("simpleMonitorScreenOrchestrationRuntime", () => {
     });
 
     expect(launchInput.repositories).toHaveLength(1);
+    expect(launchInput.tracks).toEqual(safeTracks);
     expect(launchInput.isListening).toBe(false);
     expect(deckInput.skin).toBe("copper");
     expect(deckInput.safeTracks[0]?.id).toBe("track-1");
@@ -200,7 +202,6 @@ describe("simpleMonitorScreenOrchestrationRuntime", () => {
       onToggleConsole: vi.fn(),
       onStop: vi.fn(),
       onRefresh: vi.fn(),
-      onSimulateLog: vi.fn(),
       onResumeAudio: vi.fn(),
       onReplaySession: vi.fn(),
       isAnomalyFilterActive: false,
@@ -230,7 +231,6 @@ describe("simpleMonitorScreenOrchestrationRuntime", () => {
         isMonitorActive: true,
         liveLines: [],
         selectedAnomalyId: null,
-        simulateLog: vi.fn(),
         terminalLinesRef: { current: null },
         onTerminalScroll: vi.fn(),
         registerLineRef: vi.fn(),

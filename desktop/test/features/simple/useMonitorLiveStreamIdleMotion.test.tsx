@@ -14,7 +14,7 @@ describe("useMonitorLiveStreamIdleMotion", () => {
     vi.useRealTimers();
   });
 
-  it("advances the signal buffer after the idle hold window", () => {
+  it("keeps the measured signal unchanged while the stream is idle", () => {
     const lastStreamEventAtRef = { current: 1_000 };
     const logSignalBufferRef = { current: createMonitorSignalBuffer() };
     const setLogSignalBuffer = vi.fn((updater) => {
@@ -43,7 +43,7 @@ describe("useMonitorLiveStreamIdleMotion", () => {
     });
 
     expect(setLogSignalBuffer).toHaveBeenCalled();
-    expect(logSignalBufferRef.current[60]?.val).not.toBe(before);
+    expect(logSignalBufferRef.current[60]?.val).toBe(before);
     dateNowSpy.mockRestore();
   });
 });

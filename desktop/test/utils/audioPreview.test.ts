@@ -15,7 +15,11 @@ vi.mock("../../src/api/repositories", () => ({
   readAudioBytes: readAudioBytesMock,
 }));
 
-import { resolvePreviewAudioUrl, revokePreviewAudioUrl } from "../../src/utils/audioPreview";
+import {
+  resolvePreviewAudioBlobUrl,
+  resolvePreviewAudioUrl,
+  revokePreviewAudioUrl,
+} from "../../src/utils/audioPreview";
 
 describe("audioPreview", () => {
   const fetchMock = vi.fn();
@@ -47,44 +51,55 @@ describe("audioPreview", () => {
     expect(convertFileSrcMock).not.toHaveBeenCalled();
   });
 
-  it("uses the native file URL when Tauri can resolve it with a successful HEAD request", async () => {
+  it("uses the streaming asset URL inside Tauri", async () => {
     isTauriMock.mockReturnValue(true);
-    convertFileSrcMock.mockReturnValue("asset://preview.wav");
-    fetchMock.mockResolvedValue({ ok: true });
+    convertFileSrcMock.mockReturnValue("http://asset.localhost/music/preview.wav");
 
-    await expect(resolvePreviewAudioUrl("/music/preview.wav")).resolves.toBe("asset://preview.wav");
-    expect(fetchMock).toHaveBeenCalledWith("asset://preview.wav", { method: "HEAD" });
+    await expect(resolvePreviewAudioUrl("/music/preview.wav")).resolves.toBe(
+      "http://asset.localhost/music/preview.wav",
+    );
+    expect(convertFileSrcMock).toHaveBeenCalledWith("/music/preview.wav");
     expect(readAudioBytesMock).not.toHaveBeenCalled();
   });
 
-  it("falls back to the native byte reader and blob URLs when the HEAD probe fails", async () => {
+  it("creates an IPC-backed blob URL when the monitor requests prepared playback", async () => {
+    readAudioBytesMock.mockResolvedValue("UklGRg==");
+    createObjectURLMock.mockReturnValue("blob:prepared-monitor-track");
+
+    await expect(resolvePreviewAudioBlobUrl("/music/preview.mp3")).resolves.toBe(
+      "blob:prepared-monitor-track",
+    );
+    expect(readAudioBytesMock).toHaveBeenCalledWith("/music/preview.mp3");
+    expect(convertFileSrcMock).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the native byte reader when asset URL creation fails", async () => {
     isTauriMock.mockReturnValue(true);
-    convertFileSrcMock.mockReturnValue("asset://preview.flac");
-    fetchMock.mockRejectedValue(new Error("bridge offline"));
+    convertFileSrcMock.mockImplementation(() => {
+      throw new Error("asset protocol unavailable");
+    });
     readAudioBytesMock.mockResolvedValue("UklGRg==");
     createObjectURLMock.mockReturnValue("blob:preview-flac");
 
     await expect(resolvePreviewAudioUrl("/music/preview.flac")).resolves.toBe("blob:preview-flac");
     expect(readAudioBytesMock).toHaveBeenCalledWith("/music/preview.flac");
-    expect(createObjectURLMock).toHaveBeenCalled();
+    expect(convertFileSrcMock).toHaveBeenCalledWith("/music/preview.flac");
   });
 
-  it("maps preview extensions to the expected blob MIME type when HEAD returns a non-ok response", async () => {
+  it("maps preview extensions to the expected blob MIME type", async () => {
     isTauriMock.mockReturnValue(true);
-    fetchMock.mockResolvedValue({ ok: false });
+    convertFileSrcMock.mockImplementation(() => {
+      throw new Error("asset protocol unavailable");
+    });
     readAudioBytesMock.mockResolvedValue("UklGRg==");
     createObjectURLMock.mockImplementation((blob: Blob) => `${blob.type}:preview`);
 
-    convertFileSrcMock.mockReturnValue("asset://preview.ogg");
     await expect(resolvePreviewAudioUrl("/music/preview.ogg")).resolves.toBe("audio/ogg:preview");
 
-    convertFileSrcMock.mockReturnValue("asset://preview.m4a");
     await expect(resolvePreviewAudioUrl("/music/preview.m4a")).resolves.toBe("audio/mp4:preview");
 
-    convertFileSrcMock.mockReturnValue("asset://preview.aac");
     await expect(resolvePreviewAudioUrl("/music/preview.aac")).resolves.toBe("audio/aac:preview");
 
-    convertFileSrcMock.mockReturnValue("asset://preview.mp3");
     await expect(resolvePreviewAudioUrl("/music/preview.mp3")).resolves.toBe("audio/mpeg:preview");
   });
 

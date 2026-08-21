@@ -15,8 +15,9 @@ export interface BuildSimpleMonitorDeckVisualDerivedStateInput {
   deckDurationSeconds: number | null;
   deckBpm: number | null;
   activeBeatGrid: BeatGridPoint[] | null;
-  logSignalBuffer: Array<{ val: number; heat: number }>;
+  logSignalBuffer: Array<{ val: number; heat: number; observedAtMs?: number }>;
   selectedAnomalyId: string | null;
+  nowMs?: number;
 }
 
 export function buildSimpleMonitorDeckVisualDerivedState(
@@ -50,7 +51,7 @@ export function buildSimpleMonitorDeckVisualDerivedState(
     visibleWindowSeconds,
     logSignalBuffer: input.logSignalBuffer,
     selectedAnomalyId: input.selectedAnomalyId,
-    nowMs: Date.now(),
+    nowMs: input.nowMs ?? Date.now(),
   });
 
   return {

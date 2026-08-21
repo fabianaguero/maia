@@ -15,6 +15,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers.add_parser("health", help="Emit an analyzer health response")
     subparsers.add_parser("analyze", help="Read a request from stdin and emit a response")
+    subparsers.add_parser(
+        "serve",
+        help="Keep the analyzer alive and process one JSON request per input line",
+    )
 
     stems_p = subparsers.add_parser(
         "export-stems",
@@ -42,6 +46,9 @@ def main() -> int:
 
     if args.command == "export-stems":
         return _cmd_export_stems(args)
+
+    if args.command == "serve":
+        return _cmd_serve()
 
     raw = sys.stdin.read().strip()
     if not raw:
@@ -73,6 +80,26 @@ def main() -> int:
     response = handle_request(request)
     print(json.dumps(response))
     return 0 if response.get("status") == "ok" else 1
+
+
+def _cmd_serve() -> int:
+    """Process newline-delimited JSON while preserving in-memory session state."""
+    for raw_line in sys.stdin:
+        raw = raw_line.strip()
+        if not raw:
+            continue
+        try:
+            request: Any = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            response = error_response(
+                "stdin-invalid-json",
+                "invalid_json",
+                f"Invalid JSON on stdin: {exc.msg}.",
+            )
+        else:
+            response = handle_request(request)
+        print(json.dumps(response), flush=True)
+    return 0
 
 
 def _cmd_export_stems(args: Any) -> int:

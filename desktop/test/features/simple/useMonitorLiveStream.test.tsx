@@ -194,7 +194,7 @@ describe("useMonitorLiveStream", () => {
       listener?.(createUpdate());
     });
 
-    expect(playTestTone).toHaveBeenCalledTimes(1);
+    expect(playTestTone).not.toHaveBeenCalled();
     expect(ensureBackgroundGraph).toHaveBeenCalledTimes(1);
     expect(applyTrackMutation).toHaveBeenCalledTimes(1);
     expect(playCueBatch).toHaveBeenCalledTimes(1);
@@ -202,10 +202,10 @@ describe("useMonitorLiveStream", () => {
     expect(result.current.liveLines).toHaveLength(3);
     expect(result.current.waveformAnomalies.length).toBeGreaterThan(0);
     expect(result.current.selectedAnomalyId).not.toBeNull();
-    expect(result.current.logSignalBuffer[60]?.val).toBeGreaterThan(20);
+    expect(result.current.logSignalBuffer[60]?.val).toBeGreaterThan(0);
   });
 
-  it("adds idle motion and allows simulated log bursts", () => {
+  it("keeps the signal unchanged while no source data arrives", () => {
     const dateNowSpy = vi.spyOn(Date, "now");
     dateNowSpy.mockReturnValue(1_000);
 
@@ -239,18 +239,8 @@ describe("useMonitorLiveStream", () => {
       vi.advanceTimersByTime(500);
     });
 
-    expect(result.current.logSignalBuffer[60]?.val).not.toBe(baselineValue);
+    expect(result.current.logSignalBuffer[60]?.val).toBe(baselineValue);
 
-    const randomSpy = vi.spyOn(Math, "random").mockReturnValue(0.6);
-    act(() => {
-      result.current.simulateLog();
-    });
-
-    expect(result.current.liveLines[0]?.id).toContain("sim-");
-    expect(result.current.liveLines[0]?.isAnomaly).toBe(true);
-    expect(result.current.logSignalBuffer[60]?.heat).toBeGreaterThan(0);
-
-    randomSpy.mockRestore();
     dateNowSpy.mockRestore();
   });
 });

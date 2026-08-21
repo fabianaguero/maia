@@ -12,6 +12,7 @@ describe("monitorDeckWavePanelViewModel", () => {
     expect(viewModel.overview).toEqual({
       label: en.simpleMode.monitor.fullTrackMap,
       sublabel: en.simpleMode.monitor.overviewHeatMap,
+      currentViewLabel: en.simpleMode.monitor.currentView,
     });
     expect(viewModel.laneLabels).toEqual([
       {

@@ -32,7 +32,7 @@ export interface SimpleMonitorDeckRuntimeSlice {
   isMonitorActive: boolean;
   liveLines: MonitorLogLine[];
   selectedAnomalyId: string | null;
-  simulateLog: () => void;
+  lastInputAtMs: number | null;
   terminalLinesRef: BuildSimpleMonitorDeckHookStateArgs["terminalLinesRef"];
   onTerminalScroll: (event: ReactUIEvent<HTMLDivElement>) => void;
   registerLineRef: BuildSimpleMonitorDeckHookStateArgs["registerLineRef"];
@@ -97,7 +97,7 @@ export function buildSimpleMonitorDeckRuntimeSlice(
     isMonitorActive: deckRuntime.isMonitorActive,
     liveLines: deckRuntime.liveLines,
     selectedAnomalyId: deckRuntime.selectedAnomalyId,
-    simulateLog: deckRuntime.simulateLog,
+    lastInputAtMs: deckRuntime.lastInputAtMs,
     terminalLinesRef: deckRuntime.terminalLinesRef,
     onTerminalScroll: deckRuntime.onTerminalScroll,
     registerLineRef: deckRuntime.registerLineRef,

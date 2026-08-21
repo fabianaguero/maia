@@ -17,6 +17,7 @@ describe("activeMonitorDeckViewModel", () => {
     const viewModel = buildActiveMonitorDeckViewModel({
       t: en,
       isConnectingMonitor: false,
+      hasRecentInput: true,
       totalAnomalies: 12,
       uptimeLabel: "1m 22s",
       streamAdapterLabel: "file",
@@ -37,8 +38,10 @@ describe("activeMonitorDeckViewModel", () => {
       selectedBurstCount: 4,
     });
 
-    expect(viewModel.headerStatusLabel).toBe(en.simpleMode.monitor.systemActive);
+    expect(viewModel.headerStatusLabel).toBe(en.simpleMode.monitor.systemReceivingInput);
     expect(viewModel.headerStatusTone).toBe("live");
+    expect(viewModel.streamPhase).toBe("receiving");
+    expect(viewModel.headerShowFirstDataWait).toBe(false);
     expect(viewModel.headerMetrics[0]).toMatchObject({
       key: "anomalies",
       value: "12",
@@ -80,6 +83,7 @@ describe("activeMonitorDeckViewModel", () => {
     const viewModel = buildActiveMonitorDeckViewModel({
       t: en,
       isConnectingMonitor: true,
+      hasRecentInput: false,
       totalAnomalies: 0,
       uptimeLabel: "0s",
       streamAdapterLabel: "gcp",
@@ -96,6 +100,8 @@ describe("activeMonitorDeckViewModel", () => {
 
     expect(viewModel.headerStatusLabel).toBe(en.simpleMode.monitor.connectingStream);
     expect(viewModel.headerStatusTone).toBe("pending");
+    expect(viewModel.streamPhase).toBe("connecting");
+    expect(viewModel.headerShowFirstDataWait).toBe(true);
     expect(viewModel.deckTrackLine).toBe(en.simpleMode.monitor.liveIngestionFallback);
     expect(viewModel.metaChips.map((chip) => chip.label)).toEqual([
       `${en.simpleMode.monitor.bpmChip} --`,
@@ -113,6 +119,7 @@ describe("activeMonitorDeckViewModel", () => {
     const viewModel = buildActiveMonitorDeckViewModel({
       t: en,
       isConnectingMonitor: false,
+      hasRecentInput: false,
       totalAnomalies: 3,
       uptimeLabel: "24s",
       streamAdapterLabel: "file",
@@ -134,5 +141,31 @@ describe("activeMonitorDeckViewModel", () => {
       `${en.simpleMode.monitor.elapsedChip} 0:15`,
       `${en.simpleMode.monitor.remainingChip} -4:05`,
     ]);
+    expect(viewModel.headerStatusLabel).toBe(en.simpleMode.monitor.systemWaitingInput);
+    expect(viewModel.headerStatusTone).toBe("live");
+    expect(viewModel.streamPhase).toBe("idle");
+    expect(viewModel.headerShowFirstDataWait).toBe(false);
+  });
+
+  it("uses first-input waiting state only before any stream lines arrive", () => {
+    const viewModel = buildActiveMonitorDeckViewModel({
+      t: en,
+      isConnectingMonitor: false,
+      hasRecentInput: false,
+      totalAnomalies: 0,
+      uptimeLabel: "3s",
+      streamAdapterLabel: "file",
+      liveLineCount: 0,
+      audioStatus: "running",
+      monitorTrackTitle: "Around The World",
+      deckBpm: 125,
+      trackElapsedSeconds: 3,
+      deckRemainingSeconds: 369,
+      selectedDeckMarker: null,
+    });
+
+    expect(viewModel.streamPhase).toBe("waiting-first-input");
+    expect(viewModel.headerStatusTone).toBe("pending");
+    expect(viewModel.headerShowFirstDataWait).toBe(true);
   });
 });

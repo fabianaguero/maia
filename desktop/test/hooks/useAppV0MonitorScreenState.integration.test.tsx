@@ -275,7 +275,7 @@ describe("useAppV0MonitorScreenState integration", () => {
     expect(repositoriesApiMock.startLogSourceConnection).toHaveBeenCalledWith({
       connectionId: "cloud-1",
       sessionId: "session-seq",
-      startFromBeginning: false,
+      startFromBeginning: true,
     });
     expect(attachSession).toHaveBeenCalledWith({
       session: expect.objectContaining({

@@ -2,6 +2,7 @@ import type { LibraryTrack } from "../../types/library";
 import type { LiveLogStreamUpdate } from "../../types/monitor";
 import type { MonitorCueBatchPlayer } from "./monitorCueBatchTypes";
 import type { MonitorDeckControls } from "./monitorDeckControls";
+import type { MonitorTrackMutationInput } from "./monitorAudioMutation";
 import type { MonitorLogLine } from "./monitorLogParsing";
 import { buildMonitorLiveStreamUpdateState } from "./monitorLiveStreamOrchestrationRuntime";
 import type { MonitorLogSignalPoint } from "./monitorLiveStreamRuntime";
@@ -10,6 +11,18 @@ import type { WaveformAnomalyMarker } from "./monitorDeckViewModel";
 
 function hasReactiveAlertSignal(update: LiveLogStreamUpdate): boolean {
   return (update.anomalyCount ?? 0) > 0 || (update.anomalyMarkers?.length ?? 0) > 0;
+}
+
+function resolveNextBeatAudioTime(input: {
+  context: AudioContext;
+  audio: HTMLAudioElement;
+  bpm: number | null | undefined;
+}): number {
+  const bpm = input.bpm && input.bpm > 0 ? input.bpm : 120;
+  const beatSeconds = 60 / bpm;
+  const phaseSeconds = input.audio.currentTime % beatSeconds;
+  const delaySeconds = phaseSeconds < 0.012 ? 0 : beatSeconds - phaseSeconds;
+  return input.context.currentTime + delaySeconds;
 }
 
 export interface ApplyMonitorLiveStreamSubscriptionUpdateInput {
@@ -31,7 +44,7 @@ export interface ApplyMonitorLiveStreamSubscriptionUpdateInput {
   lastCueAccentAtMs: number;
   nowMs: number;
   ensureBackgroundGraph: (audio: HTMLAudioElement, context: AudioContext) => unknown;
-  applyTrackMutation: (update: LiveLogStreamUpdate) => void;
+  applyTrackMutation: (update: MonitorTrackMutationInput) => void;
   playTestTone: () => void;
   playCueBatch: MonitorCueBatchPlayer;
 }
@@ -67,18 +80,21 @@ export function applyMonitorLiveStreamSubscriptionUpdate(
   });
   const { cueBatch, hasRealLines, hasMeaningfulUpdate } = updateState.normalizedUpdate;
 
-  let nextAudioProbePlayed = input.audioProbePlayed;
+  const nextAudioProbePlayed = input.audioProbePlayed;
   let nextLastCueAccentAtMs = input.lastCueAccentAtMs;
   const shouldApplyReactiveMutation = hasMeaningfulUpdate && hasReactiveAlertSignal(input.update);
 
   if (input.currentAudioContext?.state === "running") {
-    if (!nextAudioProbePlayed && hasMeaningfulUpdate) {
-      nextAudioProbePlayed = true;
-      input.playTestTone();
-    }
     if (input.activeAudio && shouldApplyReactiveMutation) {
       input.ensureBackgroundGraph(input.activeAudio, input.currentAudioContext);
-      input.applyTrackMutation(input.update);
+      input.applyTrackMutation({
+        ...input.update,
+        scheduledAtAudioTime: resolveNextBeatAudioTime({
+          context: input.currentAudioContext,
+          audio: input.activeAudio,
+          bpm: input.currentTrack?.analysis?.bpm,
+        }),
+      });
     }
     if (
       shouldEmitMonitorCueAccent({
@@ -106,6 +122,6 @@ export function applyMonitorLiveStreamSubscriptionUpdate(
     nextSelectedAnomalyId: hasRealLines
       ? updateState.nextSelectedAnomalyId
       : input.selectedAnomalyId,
-    nextLogSignalBuffer: hasRealLines ? updateState.nextLogSignalBuffer : null,
+    nextLogSignalBuffer: updateState.nextLogSignalBuffer,
   };
 }

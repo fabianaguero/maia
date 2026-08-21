@@ -23,6 +23,17 @@ export interface LiveLogComponentCount {
   count: number;
 }
 
+export interface AdaptiveStreamSignal {
+  profile: "runtime-log" | "process" | "static-analysis";
+  activityScore: number;
+  anomalyScore: number;
+  modelScore: number;
+  modelConfidence: number;
+  baselineReady: boolean;
+  learnedWindow: boolean;
+  topContributors: string[];
+}
+
 export interface LiveLogStreamUpdate {
   sourcePath: string;
   fromOffset: number;
@@ -41,6 +52,7 @@ export interface LiveLogStreamUpdate {
   sonificationCues: LiveLogCue[];
   parsedLines: string[];
   warnings: string[];
+  adaptiveSignal?: AdaptiveStreamSignal | null;
 }
 
 export type LogSourceConnectionKind = "file_log" | "gcp_cloud_run";
@@ -124,4 +136,5 @@ export interface StreamSessionPollResult {
   sonificationCues: LiveLogCue[];
   parsedLines: string[];
   warnings: string[];
+  adaptiveSignal?: AdaptiveStreamSignal | null;
 }

@@ -23,6 +23,7 @@ export function mapStreamPollResultToUpdate(
     sonificationCues: result.sonificationCues,
     parsedLines: result.parsedLines,
     warnings: result.warnings,
+    adaptiveSignal: result.adaptiveSignal,
   };
 }
 

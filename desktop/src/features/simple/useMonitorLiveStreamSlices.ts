@@ -3,9 +3,7 @@ import { useMonitorLiveStreamControllerState } from "./useMonitorLiveStreamContr
 import { useMonitorLiveStreamRuntimeEffects } from "./useMonitorLiveStreamRuntimeEffects";
 
 export function useMonitorLiveStreamSlices(input: UseMonitorLiveStreamOptions) {
-  const stateController = useMonitorLiveStreamControllerState({
-    maxLiveLines: input.maxLiveLines,
-  });
+  const stateController = useMonitorLiveStreamControllerState();
 
   const controllerState = input;
 

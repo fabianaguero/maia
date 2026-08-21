@@ -43,4 +43,22 @@ describe("MonitorActiveFooter", () => {
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
+
+  it("shows the audio health entry point with its current tone", () => {
+    const onToggleDiagnostics = vi.fn();
+    render(
+      <MonitorActiveFooter
+        statusPills={[]}
+        audioStatus="running"
+        onResumeAudio={vi.fn()}
+        healthTone="critical"
+        diagnosticsLabel="Audio diagnostics"
+        onToggleDiagnostics={onToggleDiagnostics}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Audio diagnostics" });
+    expect(button).toHaveClass("is-critical");
+    fireEvent.click(button);
+    expect(onToggleDiagnostics).toHaveBeenCalledTimes(1);
+  });
 });

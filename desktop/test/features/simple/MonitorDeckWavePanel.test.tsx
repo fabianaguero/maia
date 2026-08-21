@@ -9,6 +9,7 @@ vi.mock("../../../src/i18n/I18nContext", () => ({
       monitor: {
         fullTrackMap: "Full track map",
         overviewHeatMap: "Overview heat map",
+        currentView: "Current view",
         trackLaneCompact: "Track",
         upperLane: "Upper lane",
         logLaneCompact: "Log",
@@ -75,6 +76,7 @@ describe("MonitorDeckWavePanel", () => {
 
     expect(screen.getByText("Full track map")).toBeInTheDocument();
     expect(screen.getByText("Overview heat map")).toBeInTheDocument();
+    expect(screen.getByText("Current view")).toBeInTheDocument();
     expect(screen.getByTitle("Upper lane")).toHaveTextContent("Track");
     expect(screen.getByTitle("Lower lane")).toHaveTextContent("Log");
 

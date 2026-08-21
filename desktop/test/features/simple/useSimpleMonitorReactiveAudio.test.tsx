@@ -58,7 +58,7 @@ describe("useSimpleMonitorReactiveAudio", () => {
     console.warn = originalWarn;
   });
 
-  it("keeps test tones and cue batches silent so the track remains faithful", () => {
+  it("plays measured stream cues alongside the track", () => {
     const audioContext = createAudioContext();
 
     const { result } = renderHook(() =>
@@ -87,8 +87,8 @@ describe("useSimpleMonitorReactiveAudio", () => {
       ]);
     });
 
-    expect(audioContext.createOscillator).not.toHaveBeenCalled();
-    expect(audioContext.createGain).not.toHaveBeenCalled();
+    expect(audioContext.createOscillator).toHaveBeenCalledTimes(5);
+    expect(audioContext.createGain).toHaveBeenCalledTimes(5);
   });
 
   it("skips tone and cue playback when the audio context is not running", () => {

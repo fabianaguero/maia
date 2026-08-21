@@ -140,7 +140,6 @@ describe("useSimpleMonitorDeckControllerSlices", () => {
       waveformAnomalies: [],
       selectedAnomalyId: "anomaly-1",
       setSelectedAnomalyId: vi.fn(),
-      simulateLog: vi.fn(),
     });
     mockedModules.useSimpleMonitorDeckPresentationState.mockReturnValue({
       terminalLinesRef: { current: null },

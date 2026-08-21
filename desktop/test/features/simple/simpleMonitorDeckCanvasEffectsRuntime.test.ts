@@ -9,6 +9,7 @@ describe("simpleMonitorDeckCanvasEffectsRuntime", () => {
     anomalyBurstRegions: [],
     selectedDeckMarker: null,
     logWaveOverlay: [0.2, 0.3],
+    waveformAnomalies: [],
   } as never;
 
   it("returns both render plans together from one input", () => {

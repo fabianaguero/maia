@@ -5,13 +5,13 @@
   "identifier": "com.fabianaguero.maia",
   "build": {
     "beforeDevCommand": "bash ./scripts/start-vite-dev.sh",
-    "beforeBuildCommand": "npx vite build",
+    "beforeBuildCommand": "bash ../scripts/release/build-analyzer-sidecar.sh && npx vite build",
     "devUrl": "http://127.0.0.1:1421",
     "frontendDist": "../dist"
   },
   "app": {
     "security": {
-      "csp": "default-src 'self' 'unsafe-inline' asset: http://127.0.0.1:1421; media-src asset: blob: http://127.0.0.1:1421; img-src 'self' asset: data: blob: http://127.0.0.1:1421 https:",
+      "csp": "default-src 'self' 'unsafe-inline' asset: http://127.0.0.1:1421; media-src asset: blob: http://asset.localhost http://127.0.0.1:1421; img-src 'self' asset: data: blob: http://127.0.0.1:1421 https:",
       "assetProtocol": {
         "enable": true,
         "scope": [
@@ -35,6 +35,12 @@
     ]
   },
   "bundle": {
-    "active": false
+    "active": true,
+    "targets": ["deb"],
+    "externalBin": ["binaries/maia-analyzer"],
+    "icon": ["icons/icon.png"],
+    "category": "Utility",
+    "shortDescription": "Auditory monitoring for technical streams",
+    "longDescription": "Maia combines a music track with local logs and technical streams so anomalies can be monitored visually and by ear."
   }
 }

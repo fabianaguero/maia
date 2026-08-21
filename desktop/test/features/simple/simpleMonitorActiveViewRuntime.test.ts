@@ -8,6 +8,7 @@ import type { SimpleMonitorActiveViewProps } from "../../../src/features/simple/
 function createProps(): SimpleMonitorActiveViewProps {
   return {
     isConnectingMonitor: false,
+    hasRecentInput: false,
     monitorSourceTitle: "visits-service",
     monitorSourcePath: "/logs/visits-service.log",
     isAnomalyFilterActive: true,
@@ -19,7 +20,6 @@ function createProps(): SimpleMonitorActiveViewProps {
     isConsoleExpanded: true,
     onToggleConsole: vi.fn(),
     onRefresh: vi.fn(),
-    onSimulateLog: vi.fn(),
     terminalLinesRef: createRef(),
     onTerminalScroll: vi.fn(),
     liveLines: [],
@@ -64,6 +64,7 @@ describe("simpleMonitorActiveViewRuntime", () => {
     const sections = buildSimpleMonitorActiveViewSections({ t: en, props });
 
     expect(sections.headerProps.monitorSourceTitle).toBe("visits-service");
+    expect(sections.headerProps.showFirstDataWait).toBe(true);
     expect(sections.headerProps.metrics).toHaveLength(2);
     expect(sections.deckSectionProps.deckTrackLine).toContain("Deck Track");
     expect(sections.deckSectionProps.selectedAnomalyId).toBe("anomaly-1");

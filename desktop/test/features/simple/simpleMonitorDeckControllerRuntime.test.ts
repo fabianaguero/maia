@@ -267,7 +267,6 @@ describe("simpleMonitorDeckControllerRuntime", () => {
         },
       ],
       selectedAnomalyId: "anomaly-1",
-      simulateLog: vi.fn(),
       terminalLinesRef: { current: null },
       onTerminalScroll: vi.fn(),
       registerLineRef: vi.fn(),

@@ -110,7 +110,7 @@ describe("desktop service wrappers", () => {
     await expect(pickBaseAssetPath("directory", "/tmp")).resolves.toBeNull();
   });
 
-  it("falls back to mock repository analysis and live log polling", async () => {
+  it("keeps repository analysis available but rejects synthetic live log polling", async () => {
     const repository = await importRepository({
       sourceKind: "file",
       sourcePath: "/var/log/maia/system.log",
@@ -121,10 +121,9 @@ describe("desktop service wrappers", () => {
     expect(repository.metrics.storageMode).toBe("browser-fallback");
     await expect(listRepositories()).resolves.toEqual([repository]);
 
-    const liveWindow = await pollLogStream(repository.sourcePath);
-    expect(liveWindow.hasData).toBe(true);
-    expect(liveWindow.lineCount).toBeGreaterThan(0);
-    expect(liveWindow.topComponents.length).toBeGreaterThan(0);
+    await expect(pollLogStream(repository.sourcePath)).rejects.toThrow(
+      "Live stream monitoring requires the native desktop shell.",
+    );
 
     await expect(pickRepositoryDirectory("/srv")).resolves.toBeNull();
     await expect(pickRepositoryFile("/srv")).resolves.toBeNull();

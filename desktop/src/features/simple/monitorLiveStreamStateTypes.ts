@@ -19,10 +19,10 @@ export interface MonitorLiveStreamHookState {
   liveSuggestedBpm: number | null;
   waveformAnomalies: WaveformAnomalyMarker[];
   selectedAnomalyId: string | null;
+  lastInputAtMs: number | null;
   setSelectedAnomalyId: (
     value: string | null | ((current: string | null) => string | null),
   ) => void;
-  simulateLog: () => void;
 }
 
 export interface MonitorWaveContextSnapshot {

@@ -21,12 +21,12 @@ export function buildMonitorDeckDerivedState({
   trackWaveProgress: number;
   deckDurationSeconds: number | null;
   visibleWindowSeconds: number;
-  logSignalBuffer: Array<{ val: number; heat: number }>;
+  logSignalBuffer: Array<{ val: number; heat: number; observedAtMs?: number }>;
   selectedAnomalyId: string | null;
   sampleOverviewWave: (bins: number[] | null | undefined) => number[];
   nowMs?: number;
 }): MonitorDeckDerivedState {
-  const streamWindowMs = 120_000;
+  const streamWindowMs = 40_000;
   const displayWaveformAnomalies = waveformAnomalies
     .map((marker) =>
       typeof marker.observedAtMs === "number" && typeof nowMs === "number"
@@ -58,7 +58,7 @@ export function buildMonitorDeckDerivedState({
     overviewWindowWidthPercent > 0
       ? overviewWindowLeftPercent + overviewWindowWidthPercent / 2
       : trackWaveProgress * 100;
-  const logWaveOverlay = sampleLogWaveOverlay(logSignalBuffer);
+  const logWaveOverlay = sampleLogWaveOverlay(logSignalBuffer, undefined, nowMs);
   const overviewAnomalyMarkers = displayWaveformAnomalies
     .map((marker) => ({
       ...marker,

@@ -75,7 +75,7 @@ describe("useSimpleMonitorReactiveAudioSlices", () => {
     });
 
     expect(result.current.audioContextRef.current).toBe(audioContext);
-    expect(audioContext.createOscillator).not.toHaveBeenCalled();
-    expect(audioContext.createGain).not.toHaveBeenCalled();
+    expect(audioContext.createOscillator).toHaveBeenCalledTimes(4);
+    expect(audioContext.createGain).toHaveBeenCalledTimes(4);
   });
 });

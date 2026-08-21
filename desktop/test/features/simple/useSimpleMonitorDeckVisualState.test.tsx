@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useSimpleMonitorDeckVisualState } from "../../../src/features/simple/useSimpleMonitorDeckVisualState";
@@ -86,5 +86,48 @@ describe("useSimpleMonitorDeckVisualState", () => {
     expect(Array.isArray(result.current.deckBeatMarkers)).toBe(true);
     expect(state.renderMonitorOverviewCanvas).not.toHaveBeenCalled();
     expect(state.renderMonitorDeckCanvas).not.toHaveBeenCalled();
+  });
+
+  it("advances timestamped stream markers with the deck clock even without new input", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(100_000);
+    const { result, unmount } = renderHook(() =>
+      useSimpleMonitorDeckVisualState({
+        backgroundAudioRef: { current: null },
+        waveformBins: [0.5],
+        waveformAnomalies: [
+          {
+            id: "anomaly-1",
+            lineId: "line-1",
+            timestamp: "10:00:00",
+            message: "timeout",
+            severity: 1,
+            progress: 1,
+            observedAtMs: 100_000,
+          },
+        ],
+        trackWaveProgress: 0.2,
+        setTrackWaveProgress: vi.fn(),
+        setTrackElapsedSeconds: vi.fn(),
+        deckDurationSeconds: 240,
+        deckBpm: 126,
+        activeBeatGrid: [],
+        logSignalBuffer: [{ val: 140, heat: 1, observedAtMs: 100_000 }],
+        selectedAnomalyId: "anomaly-1",
+        isConsoleExpanded: false,
+        onToggleConsole: vi.fn(),
+        onSelectAnomalyForFocus: vi.fn(),
+        deckVisualPreset: "balanced",
+        waveformScale: 1.4,
+        safeRuntime: true,
+      }),
+    );
+
+    const initialLeft = result.current.overviewAnomalyMarkers[0]?.leftPercent ?? 0;
+    act(() => vi.advanceTimersByTime(10_000));
+
+    expect(result.current.overviewAnomalyMarkers[0]?.leftPercent).toBeLessThan(initialLeft);
+    unmount();
+    vi.useRealTimers();
   });
 });

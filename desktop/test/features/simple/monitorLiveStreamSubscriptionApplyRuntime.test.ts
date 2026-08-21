@@ -105,4 +105,45 @@ describe("monitorLiveStreamSubscriptionApplyRuntime", () => {
     expect(setters.setLiveLines).not.toHaveBeenCalled();
     expect(setters.setLogSignalBuffer).not.toHaveBeenCalled();
   });
+
+  it("publishes measured zero buckets independently from tail rows", () => {
+    const zeroBuffer = createMonitorSignalBuffer();
+    zeroBuffer[60] = { val: 0, heat: 0, observedAtMs: 3000 };
+    const refs = {
+      lastStreamEventAtRef: { current: 0 },
+      audioProbePlayedRef: { current: false },
+      lastCueAccentAtRef: { current: 0 },
+      liveLinesRef: { current: [] as never[] },
+      waveformAnomaliesRef: { current: [] as never[] },
+      selectedAnomalyIdRef: { current: null as string | null },
+      logSignalBufferRef: { current: createMonitorSignalBuffer() },
+    };
+    const setters = {
+      setLiveSuggestedBpm: vi.fn(),
+      setLiveLines: vi.fn(),
+      setWaveformAnomalies: vi.fn(),
+      setSelectedAnomalyId: vi.fn(),
+      setLogSignalBuffer: vi.fn(),
+    };
+
+    applyMonitorLiveStreamSubscriptionResult({
+      result: {
+        nextLiveSuggestedBpm: null,
+        nextAudioProbePlayed: false,
+        nextLastCueAccentAtMs: 0,
+        shouldTrackStreamEventAt: false,
+        nextLiveLines: null,
+        nextWaveformAnomalies: null,
+        nextSelectedAnomalyId: null,
+        nextLogSignalBuffer: zeroBuffer,
+      },
+      nowMs: 3000,
+      refs,
+      setters,
+    });
+
+    expect(refs.logSignalBufferRef.current).toBe(zeroBuffer);
+    expect(setters.setLogSignalBuffer).toHaveBeenCalledWith(zeroBuffer);
+    expect(setters.setLiveLines).not.toHaveBeenCalled();
+  });
 });

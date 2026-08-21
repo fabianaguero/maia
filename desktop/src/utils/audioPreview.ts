@@ -26,6 +26,21 @@ function decodeBase64ToBlobUrl(base64: string, mimeType: string): string {
 }
 
 export async function resolvePreviewAudioUrl(path: string): Promise<string> {
+  const immediateUrl = resolveImmediatePreviewAudioUrl(path);
+  if (immediateUrl) {
+    return immediateUrl;
+  }
+
+  const base64 = await readAudioBytes(path);
+  return decodeBase64ToBlobUrl(base64, inferAudioMimeType(path));
+}
+
+export async function resolvePreviewAudioBlobUrl(path: string): Promise<string> {
+  const base64 = await readAudioBytes(path);
+  return decodeBase64ToBlobUrl(base64, inferAudioMimeType(path));
+}
+
+export function resolveImmediatePreviewAudioUrl(path: string): string | null {
   if (/^https?:\/\//i.test(path)) {
     return path;
   }
@@ -34,22 +49,18 @@ export async function resolvePreviewAudioUrl(path: string): Promise<string> {
     return path;
   }
 
-  const nativeUrl = convertFileSrc(path);
-
   try {
-    const response = await fetch(nativeUrl, { method: "HEAD" });
-    if (response.ok) {
-      return nativeUrl;
-    }
-  } catch {
-    // Tauri asset protocol can reject app-data paths depending on runtime scope.
+    // Let the native asset protocol stream local tracks. Reading a full song
+    // through IPC first duplicates it as base64, decoded bytes and a Blob in
+    // the WebView, which can stall or terminate the renderer on larger files.
+    return convertFileSrc(path);
+  } catch (error) {
+    console.warn("Native asset URL creation failed; deferring to the audio byte fallback", error);
+    return null;
   }
-
-  const base64 = await readAudioBytes(path);
-  return decodeBase64ToBlobUrl(base64, inferAudioMimeType(path));
 }
 
-export function revokePreviewAudioUrl(url: string | null): void {
+export function revokePreviewAudioUrl(url: string | null | undefined): void {
   if (url && url.startsWith("blob:")) {
     URL.revokeObjectURL(url);
   }

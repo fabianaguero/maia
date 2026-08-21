@@ -17,6 +17,7 @@ import type {
 
 export function buildSimpleMonitorLaunchStateInput(input: {
   repositories: RepositoryAnalysis[];
+  tracks: LibraryTrack[];
   isListening: boolean;
   t: AppTranslations;
   onResumeAudio: () => Promise<void> | void;
@@ -24,6 +25,7 @@ export function buildSimpleMonitorLaunchStateInput(input: {
 }): UseSimpleMonitorLaunchStateInput {
   return {
     repositories: input.repositories,
+    tracks: input.tracks,
     isListening: input.isListening,
     t: input.t,
     onResumeAudio: input.onResumeAudio,
@@ -73,7 +75,6 @@ export function buildSimpleMonitorScreenHookArgsInput(input: {
   onToggleConsole?: () => void;
   onStop: () => void;
   onRefresh: () => void;
-  onSimulateLog: () => void;
   onResumeAudio: () => Promise<void> | void;
   onReplaySession: (
     sessionId: string,
@@ -90,6 +91,7 @@ export function buildSimpleMonitorScreenHookArgsInput(input: {
   deckRuntime: SimpleMonitorDeckRuntimeSlice;
   collections: SimpleMonitorCollectionsState;
   audioStatus: AudioContextState;
+  audioContext: AudioContext | null;
 }): BuildSimpleMonitorScreenHookStateArgs {
   return buildSimpleMonitorScreenHookStateArgs(input);
 }

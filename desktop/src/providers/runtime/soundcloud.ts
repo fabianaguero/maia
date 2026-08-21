@@ -35,7 +35,7 @@ export function normalizeSoundCloudPlaylist(raw: unknown): PlaylistMetadata {
     sourceType: "soundcloud",
     sourceId,
     sourceName: "SoundCloud",
-    name: asString(playlist.title, "Untitled"),
+    name: asString(playlist.title).trim() || "Untitled",
     description: asString(playlist.description) || null,
     trackCount: asNumber(playlist.track_count),
     imageUrl: asString(playlist.artwork_url) || null,
@@ -54,7 +54,7 @@ export function normalizeSoundCloudTrack(raw: unknown): RemoteTrackMetadata {
   return {
     id: normalizeTrackId("soundcloud", sourceId),
     sourceType: "soundcloud",
-    title: asString(track.title, "Untitled"),
+    title: asString(track.title).trim() || "Untitled",
     artist,
     durationSeconds: asNumber(track.duration) / 1000,
     isPlayable: asBoolean(track.playable, true),

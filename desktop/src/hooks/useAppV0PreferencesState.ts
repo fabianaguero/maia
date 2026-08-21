@@ -1,13 +1,12 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 
-import { type AppV0Language } from "../appV0Preferences";
+import { loadAppV0Preferences, type AppV0Language } from "../appV0Preferences";
 import {
   DEFAULT_MONITOR_SETUP_PREFERENCES,
   type MonitorSetupPreferences,
 } from "../features/simple/monitorSetupPreferences";
 import type { AppSkin } from "../features/simple/appSkin";
 import { applyAppV0SetupPreferenceUpdate } from "./appV0PreferencesStateRuntime";
-import { useAppV0PreferencesHydration } from "./useAppV0PreferencesHydration";
 import { useAppV0PreferencesPersistence } from "./useAppV0PreferencesPersistence";
 
 export interface UseAppV0PreferencesStateResult {
@@ -24,17 +23,20 @@ export interface UseAppV0PreferencesStateResult {
 }
 
 export function useAppV0PreferencesState(): UseAppV0PreferencesStateResult {
-  const [lang, setLang] = useState<AppV0Language>("es");
-  const [skin, setSkin] = useState<AppSkin>("nightfall");
-  const [setupPreferences, setSetupPreferences] = useState<MonitorSetupPreferences>(
-    DEFAULT_MONITOR_SETUP_PREFERENCES,
+  const [initialPreferences] = useState(() =>
+    typeof window === "undefined"
+      ? {
+          lang: "es" as const,
+          skin: "nightfall" as const,
+          setupPreferences: DEFAULT_MONITOR_SETUP_PREFERENCES,
+        }
+      : loadAppV0Preferences(window.localStorage),
   );
-
-  useAppV0PreferencesHydration({
-    setLang,
-    setSkin,
-    setSetupPreferences,
-  });
+  const [lang, setLang] = useState<AppV0Language>(initialPreferences.lang);
+  const [skin, setSkin] = useState<AppSkin>(initialPreferences.skin);
+  const [setupPreferences, setSetupPreferences] = useState<MonitorSetupPreferences>(
+    initialPreferences.setupPreferences,
+  );
 
   useAppV0PreferencesPersistence({
     lang,

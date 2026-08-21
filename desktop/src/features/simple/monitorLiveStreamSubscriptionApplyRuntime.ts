@@ -31,20 +31,17 @@ export function applyMonitorLiveStreamSubscriptionResult(input: {
   input.refs.audioProbePlayedRef.current = input.result.nextAudioProbePlayed;
   input.refs.lastCueAccentAtRef.current = input.result.nextLastCueAccentAtMs;
 
-  if (
-    !input.result.nextLiveLines ||
-    !input.result.nextWaveformAnomalies ||
-    !input.result.nextLogSignalBuffer
-  ) {
-    return;
+  if (input.result.nextLogSignalBuffer) {
+    input.refs.logSignalBufferRef.current = input.result.nextLogSignalBuffer;
+    input.setters.setLogSignalBuffer(input.result.nextLogSignalBuffer);
   }
+
+  if (!input.result.nextLiveLines || !input.result.nextWaveformAnomalies) return;
 
   input.refs.liveLinesRef.current = input.result.nextLiveLines;
   input.refs.waveformAnomaliesRef.current = input.result.nextWaveformAnomalies;
   input.refs.selectedAnomalyIdRef.current = input.result.nextSelectedAnomalyId;
-  input.refs.logSignalBufferRef.current = input.result.nextLogSignalBuffer;
   input.setters.setLiveLines(input.result.nextLiveLines);
   input.setters.setWaveformAnomalies(input.result.nextWaveformAnomalies);
   input.setters.setSelectedAnomalyId(input.result.nextSelectedAnomalyId);
-  input.setters.setLogSignalBuffer(input.result.nextLogSignalBuffer);
 }

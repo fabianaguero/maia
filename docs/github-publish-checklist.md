@@ -84,6 +84,8 @@ As of this checklist update, the repository is closer to a public MVP but should
 
 - The desktop refactor has reduced the largest shell and monitor-screen risks, and the active flow is more modular.
 - Previous-session replay now validates physical log/track availability and exposes a lost-session cleanup path.
-- The local quality gates pass, including desktop/site strict checks and Rust formatting/clippy.
+- The July 28, 2026 local quality pass completed with 2,114/2,114 desktop tests and 101/101 analyzer tests passing.
+- The local quality gates pass, including desktop/site strict checks and Rust formatting/clippy. The pre-push gate now runs both complete test suites.
+- A Linux `v0.1.0` `.deb` was built successfully; its packaged analyzer passed the `health` smoke test. See `docs/distribution.md`.
 - A bounded fixture/secret audit was run over tracked files; remaining `/webhooks/log` references are generic test endpoints.
-- One complete manual app run is still recommended before switching GitHub visibility or cutting a public tag.
+- A clean-machine installation and the complete manual app run are still required before switching GitHub visibility or cutting a public tag.

@@ -16,6 +16,25 @@ function safeElementScrollTo(element: HTMLDivElement, top: number, behavior: Scr
   element.scrollTop = top;
 }
 
+function safeElementScrollIntoView(
+  element: HTMLDivElement,
+  container: HTMLDivElement,
+  block: ScrollLogicalPosition,
+): void {
+  if (typeof element.scrollIntoView === "function") {
+    try {
+      element.scrollIntoView({ block, behavior: "smooth" });
+      return;
+    } catch (error) {
+      console.warn("Monitor tail native scroll failed; using container fallback", error);
+    }
+  }
+
+  const centeredOffset =
+    block === "center" ? Math.max(0, (container.clientHeight - element.clientHeight) / 2) : 0;
+  safeElementScrollTo(container, Math.max(0, element.offsetTop - centeredOffset), "smooth");
+}
+
 interface UseSimpleMonitorLiveTailInput {
   liveLines: MonitorLogLine[];
   selectedAnomalyId: string | null;
@@ -40,16 +59,8 @@ export function useSimpleMonitorLiveTail({
   useEffect(() => {
     const container = terminalLinesRef.current;
     if (!container) {
-      console.debug("[useSimpleMonitorLiveTail] no container ref");
       return;
     }
-
-    console.log(
-      "[useSimpleMonitorLiveTail] effect: %d lines, wave=%.1f%%, isPinned=%s",
-      liveLines.length,
-      trackWaveProgress * 100,
-      isTailPinnedRef.current,
-    );
 
     // Sync with waveform playhead position
     if (deckDurationSeconds && liveLines.length > 0 && !focusSelectedLogRef.current) {
@@ -76,11 +87,7 @@ export function useSimpleMonitorLiveTail({
       // Scroll to line that matches current playback time
       if (targetLine && closestTimeDiff < 5) {
         // 5 second tolerance
-        targetLine.scrollIntoView({ block: "center", behavior: "smooth" });
-        console.log(
-          "[useSimpleMonitorLiveTail] synced to playback position (timeDiff=%.1fs)",
-          closestTimeDiff,
-        );
+        safeElementScrollIntoView(targetLine, container, "center");
         return;
       }
     }
@@ -95,14 +102,13 @@ export function useSimpleMonitorLiveTail({
     if (syncPlan.type === "focus") {
       const node = lineRefs.current.get(syncPlan.lineId);
       if (node) {
-        node.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        safeElementScrollIntoView(node, container, "nearest");
         focusSelectedLogRef.current = false;
       }
       return;
     }
 
     if (syncPlan.type === "pin") {
-      console.log("[useSimpleMonitorLiveTail] tail pinned - scrolling to bottom");
       safeElementScrollTo(container, container.scrollHeight, "smooth");
     }
   }, [liveLines, trackWaveProgress, selectedAnomalyId, deckDurationSeconds]);
@@ -131,11 +137,7 @@ export function useSimpleMonitorLiveTail({
     }
 
     if (targetLine) {
-      targetLine.scrollIntoView({ block: "center", behavior: "smooth" });
-      console.log(
-        "[useSimpleMonitorLiveTail] waveform click → jumped to line (timeDiff=%.1fs)",
-        closestTimeDiff,
-      );
+      safeElementScrollIntoView(targetLine, container, "center");
     }
   };
 

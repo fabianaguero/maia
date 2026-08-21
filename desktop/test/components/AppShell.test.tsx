@@ -103,7 +103,7 @@ describe("AppShell", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: en.simpleMode.shell.collapseSidebar }));
-    fireEvent.click(screen.getByRole("button", { name: /Compose D04/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Compose E05/i }));
 
     expect(onToggleCollapse).toHaveBeenCalledTimes(1);
     expect(onSectionChange).toHaveBeenCalledWith("compose");

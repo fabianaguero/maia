@@ -2,7 +2,10 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding: 2rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background:
+    radial-gradient(circle at top right, rgba(var(--shell-glow-rgb), 0.055), transparent 34%),
+    var(--bg-dark);
 }
 
 .code-projects-screen__hero {
@@ -27,7 +30,7 @@
 }
 
 .code-projects-screen__kicker {
-  color: var(--accent-cyan);
+  color: var(--color-accent);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.18em;
@@ -56,9 +59,9 @@
 
 .code-projects-screen__badge,
 .code-projects-screen__count {
-  border: 1px solid rgba(54, 211, 255, 0.35);
-  border-radius: 999px;
-  color: var(--accent-cyan);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.35);
+  border-radius: 3px;
+  color: var(--color-accent);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   padding: 0.35rem 0.65rem;

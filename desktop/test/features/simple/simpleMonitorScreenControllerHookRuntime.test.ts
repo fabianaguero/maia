@@ -67,6 +67,7 @@ describe("simpleMonitorScreenControllerHookRuntime", () => {
       }),
     ).toEqual({
       repositories: input.repositories,
+      tracks: input.tracks,
       isListening: false,
       t: en,
       onResumeAudio: input.onResumeAudio,
@@ -104,6 +105,7 @@ describe("simpleMonitorScreenControllerHookRuntime", () => {
       }),
     ).toEqual({
       repositories: input.repositories,
+      tracks: input.tracks,
       isListening: false,
       t: en,
       onResumeAudio: input.onResumeAudio,
@@ -155,7 +157,6 @@ describe("simpleMonitorScreenControllerHookRuntime", () => {
       isMonitorActive: false,
       liveLines: [],
       selectedAnomalyId: null,
-      simulateLog: vi.fn(),
       terminalLinesRef: { current: null },
       onTerminalScroll: vi.fn(),
       registerLineRef: vi.fn(),

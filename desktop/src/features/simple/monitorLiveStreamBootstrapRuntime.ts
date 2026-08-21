@@ -42,7 +42,7 @@ export function buildMonitorLiveStreamHookState(
     liveSuggestedBpm: input.liveSuggestedBpm,
     waveformAnomalies: input.waveformAnomalies,
     selectedAnomalyId: input.selectedAnomalyId,
+    lastInputAtMs: input.lastInputAtMs,
     setSelectedAnomalyId: input.setSelectedAnomalyId,
-    simulateLog: input.simulateLog,
   };
 }

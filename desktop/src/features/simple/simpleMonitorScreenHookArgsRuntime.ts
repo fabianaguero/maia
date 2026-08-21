@@ -51,14 +51,18 @@ export function buildSimpleMonitorActiveHookArgs(input: {
   isConsoleExpanded: boolean;
   onToggleConsole?: () => void;
   onRefresh: () => void;
-  onSimulateLog: () => void;
   onResumeAudio: () => Promise<void> | void;
   deckRuntime: SimpleMonitorDeckRuntimeSlice;
   audioStatus: AudioContextState;
+  audioContext: AudioContext | null;
+  nowMs: number;
 }) {
   return {
     isMonitorActive: input.isMonitorActive,
     isConnectingMonitor: input.screenMeta.isConnectingMonitor,
+    hasRecentInput:
+      input.deckRuntime.lastInputAtMs !== null &&
+      input.nowMs - input.deckRuntime.lastInputAtMs <= 2_500,
     monitorSourceTitle: input.screenMeta.monitorSourceTitle,
     monitorSourcePath: input.screenMeta.monitorSourcePath,
     isAnomalyFilterActive: input.isAnomalyFilterActive,
@@ -70,7 +74,6 @@ export function buildSimpleMonitorActiveHookArgs(input: {
     isConsoleExpanded: input.isConsoleExpanded,
     onToggleConsole: input.onToggleConsole,
     onRefresh: input.onRefresh,
-    onSimulateLog: input.onSimulateLog,
     terminalLinesRef: input.deckRuntime.terminalLinesRef,
     onTerminalScroll: input.deckRuntime.onTerminalScroll,
     liveLines: input.deckRuntime.liveLines,
@@ -79,6 +82,7 @@ export function buildSimpleMonitorActiveHookArgs(input: {
     onSelectAnomalyLine: input.deckRuntime.focusAnomaly,
     registerLineRef: input.deckRuntime.registerLineRef,
     monitorTrackTitle: input.screenMeta.monitorTrackTitle,
+    monitorHasTrack: Boolean(input.deckRuntime.activeTrack),
     monitorTrackMissing: input.deckRuntime.activeTrack?.file?.availabilityState === "missing",
     musicStyleLabel: input.deckRuntime.activeTrack?.tags?.musicStyleLabel,
     deckPresetLabel: input.deckRuntime.deckPresetLabel,
@@ -107,6 +111,7 @@ export function buildSimpleMonitorActiveHookArgs(input: {
     onStageClick: input.deckRuntime.handleStageClick,
     stageHeightPx: 190 * input.deckRuntime.waveformScale,
     audioStatus: input.audioStatus,
+    audioContext: input.audioContext,
     onResumeAudio: input.onResumeAudio,
   };
 }

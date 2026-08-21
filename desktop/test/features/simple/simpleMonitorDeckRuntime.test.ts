@@ -225,7 +225,6 @@ describe("simpleMonitorDeckRuntime", () => {
       isMonitorActive: true,
       liveLines: [{ id: "line-1", anomalyId: "anomaly-1" }],
       selectedAnomalyId: "anomaly-1",
-      simulateLog: vi.fn(),
       terminalLinesRef: { current: null },
       onTerminalScroll: vi.fn(),
       registerLineRef: vi.fn(),

@@ -9,6 +9,7 @@ export interface MonitorActiveHeaderProps {
   monitorSourcePath: string;
   statusLabel: string;
   statusTone: "pending" | "live";
+  showFirstDataWait: boolean;
   isAnomalyFilterActive: boolean;
   metrics: MonitorHeaderMetricViewModel[];
   onToggleAnomalyFilter: () => void;
@@ -20,6 +21,7 @@ export function MonitorActiveHeader({
   monitorSourcePath,
   statusLabel,
   statusTone,
+  showFirstDataWait,
   isAnomalyFilterActive,
   metrics,
   onToggleAnomalyFilter,
@@ -45,10 +47,10 @@ export function MonitorActiveHeader({
       <div className="source-info">
         <span className="source-name-hd">{monitorSourceTitle}</span>
         <span className="source-path-mini">{monitorSourcePath}</span>
-        {statusTone === "pending" ? (
+        {showFirstDataWait ? (
           <span className="monitor-connecting-inline">
             <RefreshCw size={12} className="spin-ring" />
-            {t.simpleMode.monitor.waitingHandshake}
+            {t.simpleMode.monitor.waitingFirstData}
           </span>
         ) : null}
       </div>

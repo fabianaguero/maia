@@ -258,7 +258,6 @@ describe("simpleMonitorScreenHookArgsRuntime", () => {
       isConsoleExpanded: true,
       onToggleConsole: vi.fn(),
       onRefresh: vi.fn(),
-      onSimulateLog: vi.fn(),
       onResumeAudio: vi.fn(),
       deckRuntime,
       audioStatus: "running",

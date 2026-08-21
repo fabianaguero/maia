@@ -1,7 +1,9 @@
 .PHONY: format format-python format-desktop format-site format-rust \
 	quality quality-strict quality-pre-commit quality-pre-push quality-python \
 	quality-python-strict quality-desktop quality-desktop-strict quality-site \
-	quality-site-strict quality-rust quality-shell hooks-install
+	quality-site-strict quality-rust quality-shell hooks-install \
+	test test-python test-desktop test-e2e-renderer test-e2e-native \
+	test-audio-e2e
 
 PYTHON ?= $(if $(wildcard analyzer/.venv/bin/python),analyzer/.venv/bin/python,python3)
 BLACK_CONFIG := analyzer/pyproject.toml
@@ -30,7 +32,24 @@ quality-strict: quality-python-strict quality-desktop-strict quality-site-strict
 
 quality-pre-commit: quality
 
-quality-pre-push: quality-strict
+quality-pre-push: quality-strict test
+
+test: test-python test-desktop
+
+test-python:
+	$(PYTHON) -m pytest analyzer/tests -q
+
+test-desktop:
+	cd desktop && npm run test:run
+
+test-e2e-renderer:
+	cd desktop && npm run e2e:audio
+
+test-e2e-native:
+	cd desktop && npm run e2e:native
+
+test-audio-e2e:
+	cd desktop && bash ./scripts/run-pipewire-audio-e2e.sh
 
 quality-python:
 	$(PYTHON) -m ruff check --config $(BLACK_CONFIG) $(PYTHON_STYLE_FILES)

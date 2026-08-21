@@ -53,7 +53,6 @@ describe("useSimpleMonitorScreenControllerSlices", () => {
       isMonitorActive: false,
       liveLines: [],
       selectedAnomalyId: null,
-      simulateLog: vi.fn(),
       terminalLinesRef: { current: null },
       onTerminalScroll: vi.fn(),
       registerLineRef: vi.fn(),

@@ -69,6 +69,25 @@ describe("simpleMonitorReactiveAudioControllerRuntime", () => {
     expect(context.createMediaElementSource).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps native Tauri asset tracks on direct media output", () => {
+    const context = createAudioContext();
+    const audio = {
+      src: "asset://localhost/%2Fmusic%2Ftrack.mp3",
+      currentSrc: "asset://localhost/%2Fmusic%2Ftrack.mp3",
+    } as HTMLAudioElement;
+
+    const graph = ensureSimpleMonitorBackgroundGraphState({
+      existing: null,
+      context,
+      audio,
+      masterVolume: DEFAULT_MONITOR_DECK_CONTROLS.masterVolume,
+      logger: { warn: vi.fn() },
+    });
+
+    expect(graph).toBeNull();
+    expect(context.createMediaElementSource).not.toHaveBeenCalled();
+  });
+
   it("returns the same pressure when there is no running graph", () => {
     const next = applySimpleMonitorTrackMutationState({
       update: { lineCount: 4, anomalyCount: 1 },

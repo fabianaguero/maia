@@ -31,7 +31,6 @@ function renderPanel(overrides: Partial<React.ComponentProps<typeof LiveTailPane
     isAnomalyFilterActive: false,
     onClearAnomalyFilter: vi.fn(),
     onRefresh: vi.fn(),
-    onSimulateLog: vi.fn(),
     terminalLinesRef: React.createRef<HTMLDivElement>(),
     onTerminalScroll: vi.fn(),
     liveLines: [],
@@ -73,24 +72,20 @@ describe("LiveTailPanel", () => {
   it("routes header actions without collapsing the panel from control clicks", () => {
     const onToggleConsole = vi.fn();
     const onRefresh = vi.fn();
-    const onSimulateLog = vi.fn();
     const onClearAnomalyFilter = vi.fn();
 
     renderPanel({
       onToggleConsole,
       onRefresh,
-      onSimulateLog,
       onClearAnomalyFilter,
       isAnomalyFilterActive: true,
       liveLines: [createLine({ level: "error", isAnomaly: true, anomalyId: "err-1" })],
     });
 
     fireEvent.click(screen.getByText(en.simpleMode.common.refresh));
-    fireEvent.click(screen.getByText(en.simpleMode.common.simulateData));
     fireEvent.click(screen.getByText(en.simpleMode.common.showAll));
 
     expect(onRefresh).toHaveBeenCalledTimes(1);
-    expect(onSimulateLog).toHaveBeenCalledTimes(1);
     expect(onClearAnomalyFilter).toHaveBeenCalledTimes(1);
     expect(onToggleConsole).not.toHaveBeenCalled();
 

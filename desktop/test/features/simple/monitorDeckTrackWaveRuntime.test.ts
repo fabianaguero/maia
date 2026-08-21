@@ -47,6 +47,7 @@ describe("monitorDeckTrackWaveRuntime", () => {
         width: 640,
         centerY: 82,
         amplitudeScale: 28,
+        symmetric: false,
       }),
     );
     expect(drawWaveContour).toHaveBeenCalledWith(
@@ -59,16 +60,7 @@ describe("monitorDeckTrackWaveRuntime", () => {
       1.4,
       "top",
     );
-    expect(drawWaveContour).toHaveBeenCalledWith(
-      context,
-      state.trackWaveSamples,
-      640,
-      82,
-      28,
-      "#def",
-      0.8,
-      "bottom",
-    );
+    expect(drawWaveContour).toHaveBeenCalledTimes(1);
     expect(context.globalCompositeOperation).toBe("source-over");
   });
 });

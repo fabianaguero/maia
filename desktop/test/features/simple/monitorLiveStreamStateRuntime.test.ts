@@ -8,7 +8,6 @@ import {
   buildMonitorBootstrapLine,
   buildMonitorLiveStreamHookState,
   buildMonitorLiveStreamResetState,
-  buildSimulatedMonitorLogLine,
   buildWaveformAnomalyMarkers,
   resolveInitialSelectedAnomalyId,
   resolveMonitorWaveContext,
@@ -93,17 +92,14 @@ describe("monitorLiveStreamStateRuntime", () => {
     });
     const resetState = buildMonitorLiveStreamResetState();
     const setSelectedAnomalyId = () => undefined;
-    const simulateLog = () => undefined;
     const hookState = buildMonitorLiveStreamHookState({
       ...resetState,
       setSelectedAnomalyId,
-      simulateLog,
     });
 
     expect(line.message).toContain("FILE_TAIL armed");
     expect(resetState.logSignalBuffer).toHaveLength(120);
     expect(hookState.setSelectedAnomalyId).toBe(setSelectedAnomalyId);
-    expect(hookState.simulateLog).toBe(simulateLog);
   });
 
   it("sanitizes updates and resolves waveform/anomaly state deterministically", () => {
@@ -136,17 +132,11 @@ describe("monitorLiveStreamStateRuntime", () => {
       currentProgress: 0.35,
       beatSnapSubdivision: DEFAULT_MONITOR_DECK_CONTROLS.beatSnapSubdivision,
     });
-    const simulated = buildSimulatedMonitorLogLine({
-      nowMs: 1234,
-      randomValue: 0.6,
-      now: new Date("2026-06-26T10:20:00.000Z"),
-    });
 
     expect(sanitized.hasMeaningfulUpdate).toBe(true);
     expect(waveContext.currentProgress).toBe(0.25);
     expect(resolveInitialSelectedAnomalyId(null, anomalyLines)).toBe("anom-1");
     expect(markers).toHaveLength(3);
-    expect(simulated.anomalyId).toBe("sim-anomaly-1234");
   });
 
   it("falls back cleanly when bpm, progress or selected anomaly are not derivable", () => {
