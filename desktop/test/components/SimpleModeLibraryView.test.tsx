@@ -7,10 +7,12 @@ import type { BaseAssetRecord, LibraryTrack, RepositoryAnalysis } from "../../sr
 
 const state = vi.hoisted(() => ({
   adapter: {
+    tracks: [] as LibraryTrack[],
     repositories: [] as RepositoryAnalysis[],
     baseAssets: [] as BaseAssetRecord[],
     selectedRepositoryId: null as string | null,
     onSelectRepository: vi.fn(),
+    onImportRepository: vi.fn(async () => true),
     onStartMonitoring: vi.fn(),
   },
   resolvePreviewAudioUrl: vi.fn(async () => "blob:test-preview"),
@@ -29,23 +31,37 @@ vi.mock("../../src/i18n/I18nContext", () => ({
       nav: { files: "Files" },
       library: {
         subtitle: "Subtitle",
-        yourLogs: "Your logs",
-        noLogsYet: "No logs yet",
         enterLogPath: "Enter log path",
         logSourceFallback: "Log source",
-        importFirstLog: "Import first log",
-        sourceLogFile: "Log file",
-        sourceFolder: "Folder",
-        sourceLiveStream: "Live stream",
         startMonitoring: "Start monitoring",
-        soundPresets: "Sound presets",
-        presetFallback: "Preset",
-      },
-      setup: {
-        pausePreview: "Pause preview",
-        previewTrack: "Preview track",
+        collection: "Collection",
+        allAssets: "All assets",
+        tracks: "Tracks",
+        repositories: "Log sources",
+        basePacks: "Base packs",
+        searchPlaceholder: "Search assets",
+        columnName: "Name",
+        columnBpm: "BPM",
+        columnKey: "Key",
+        columnEnergy: "Energy",
+        columnDuration: "Duration",
+        kindTrack: "Track",
+        kindRepository: "Log source",
+        kindBasePack: "Base pack",
+        noResults: "No results",
+        inspectorEmpty: "Select an asset",
+        detailType: "Type",
+        detailSource: "Source",
+        detailImported: "Imported",
+        detailDanceability: "Danceability",
+        previewTrack: "Preview",
+        stopPreview: "Stop preview",
+        monitorWithTrack: "Use in session",
+        selectSourceHint: "Select a log source",
+        importLog: "Import log source",
       },
     },
+    library: { lost: "Lost" },
   }),
 }));
 
@@ -222,10 +238,12 @@ describe("SimpleModeLibraryView", () => {
   beforeEach(() => {
     globalWithAudio.Audio = MockAudio;
     state.adapter = {
+      tracks: [track],
       repositories: [],
       baseAssets: [],
       selectedRepositoryId: null,
       onSelectRepository: vi.fn(),
+      onImportRepository: vi.fn(async () => true),
       onStartMonitoring: vi.fn(),
     };
     state.resolvePreviewAudioUrl.mockClear();
@@ -243,7 +261,7 @@ describe("SimpleModeLibraryView", () => {
     cleanup();
   });
 
-  it("imports the first log from the empty state prompt", async () => {
+  it("imports a log source from the browser toolbar", async () => {
     vi.stubGlobal(
       "prompt",
       vi.fn(() => "/logs/orders.log"),
@@ -264,10 +282,10 @@ describe("SimpleModeLibraryView", () => {
       />,
     );
 
-    fireEvent.click(screen.getByText("Import first log"));
+    fireEvent.click(screen.getByText("Import log source"));
 
     await waitFor(() => {
-      expect(onImportRepository).toHaveBeenCalledWith({
+      expect(state.adapter.onImportRepository).toHaveBeenCalledWith({
         label: "orders.log",
         sourcePath: "/logs/orders.log",
         sourceKind: "file",
@@ -277,10 +295,12 @@ describe("SimpleModeLibraryView", () => {
 
   it("selects repositories, starts monitoring and toggles track preview", async () => {
     state.adapter = {
+      tracks: [track],
       repositories: [repository],
       baseAssets: [baseAsset],
       selectedRepositoryId: "repo-1",
       onSelectRepository: vi.fn(),
+      onImportRepository: vi.fn(async () => true),
       onStartMonitoring: vi.fn(),
     };
 
@@ -302,26 +322,60 @@ describe("SimpleModeLibraryView", () => {
     fireEvent.click(screen.getByText("orders-service"));
     expect(state.adapter.onSelectRepository).toHaveBeenCalledWith("repo-1");
 
-    fireEvent.click(screen.getByText("Start monitoring"));
+    fireEvent.click(screen.getByRole("button", { name: "Start monitoring" }));
     expect(state.adapter.onStartMonitoring).toHaveBeenCalledWith("repo-1", "track-1");
 
     fireEvent.click(screen.getByText("Track 1"));
     expect(onSelectTrack).toHaveBeenCalledWith("track-1");
 
-    fireEvent.click(screen.getByTitle("Preview track"));
+    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
     await waitFor(() => {
       expect(state.resolvePreviewAudioUrl).toHaveBeenCalledWith("/music/track-1.wav");
     });
     await waitFor(() => {
       expect(state.audioPlay).toHaveBeenCalledTimes(1);
-      expect(screen.getByTitle("Pause preview")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Stop preview" })).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByTitle("Pause preview"));
+    fireEvent.click(screen.getByRole("button", { name: "Stop preview" }));
     await waitFor(() => {
       expect(state.audioPause).toHaveBeenCalled();
       expect(state.revokePreviewAudioUrl).toHaveBeenCalledWith("blob:test-preview");
-      expect(screen.getByTitle("Preview track")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Preview" })).toBeInTheDocument();
     });
+  });
+
+  it("filters the asset table by collection type and search query", () => {
+    state.adapter = {
+      tracks: [track],
+      repositories: [repository],
+      baseAssets: [baseAsset],
+      selectedRepositoryId: "repo-1",
+      onSelectRepository: vi.fn(),
+      onImportRepository: vi.fn(async () => true),
+      onStartMonitoring: vi.fn(),
+    };
+
+    render(
+      <SimpleModeLibraryView
+        tracks={[track]}
+        repositories={[repository]}
+        baseAssets={[baseAsset]}
+        selectedRepositoryId="repo-1"
+        onSelectRepository={onSelectRepository}
+        onImportRepository={onImportRepository}
+        onImportBaseAsset={onImportBaseAsset}
+        selectedTrackId="track-1"
+        onSelectTrack={onSelectTrack}
+        onStartMonitoring={onStartMonitoring}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Log sources/ }));
+    expect(screen.queryByText("Track 1")).not.toBeInTheDocument();
+    expect(screen.getAllByText("orders-service").length).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByLabelText("Search assets"), { target: { value: "nothing" } });
+    expect(screen.getByText("No results")).toBeInTheDocument();
   });
 });
