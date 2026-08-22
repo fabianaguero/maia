@@ -17,7 +17,9 @@ export function useAppV0ShellState(
   initialSection: AppSection = "monitor",
 ): UseAppV0ShellStateResult {
   const [currentSection, setCurrentSection] = useState<AppSection>(initialSection);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  // Default to the compact icon rail (Rekordbox-style) — matches the redesigned
+  // shell's intended look; users can still expand it via the sidebar toggle.
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [isConsoleExpanded, setIsConsoleExpanded] = useState(false);
 
   return {
