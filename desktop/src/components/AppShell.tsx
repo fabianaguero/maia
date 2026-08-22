@@ -49,6 +49,9 @@ export function AppShell({
   const isMonitorActive = isMonitoring;
   const liveStatusLabel = getMonitorLiveStatusLabel(t);
   const anomaliesInlineLabel = getMonitorAnomaliesInlineLabel(t);
+  const statusPulseLabel = isMonitorActive
+    ? t.simpleMode.shell.systemListening
+    : t.simpleMode.shell.systemIdle;
 
   const navItems = buildShellNavItems({ t, userMode });
   const navGroupLabels: Partial<Record<AppSection, string>> = {
@@ -187,6 +190,15 @@ export function AppShell({
             baseAssetCount={baseAssetCount}
           />
         )}
+
+        {/* System status pulse */}
+        <div
+          className={`sidebar-pulse ${isMonitorActive ? "sidebar-pulse--live" : ""}`}
+          title={statusPulseLabel}
+        >
+          <span className="sidebar-pulse__dot" aria-hidden="true" />
+          {!isCollapsed && <span className="sidebar-pulse__label">{statusPulseLabel}</span>}
+        </div>
 
         {/* Selected Item Footer */}
         <div className="sidebar-footer">
