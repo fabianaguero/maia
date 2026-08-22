@@ -53,21 +53,49 @@ export function buildMonitorOverviewLayout(
   };
 }
 
+// The stage reserves a thin strip at the top for the timeline ruler overlay and
+// a thin strip at the bottom for the time-direction legend. Everything in
+// between belongs to the two waveform lanes, so both insets stay small and
+// bounded: a large fixed header floor would leave the lanes squeezed into a
+// sliver near the bottom of a tall stage.
+const DECK_HEADER_MIN_INSET = 12;
+const DECK_HEADER_MAX_INSET = 26;
+const DECK_FOOTER_MIN_INSET = 8;
+const DECK_FOOTER_MAX_INSET = 18;
+// Split point between the track lane (above) and the stream lane (below).
+// Mirrors `.monitor-wave-guides__line.separator` in styles.css.
+const DECK_LANE_SPLIT_RATIO = 0.52;
+// Fraction of each lane the waveform is allowed to occupy, leaving a hairline
+// of breathing room against the lane separator.
+const DECK_LANE_FILL_RATIO = 0.94;
+
+function clampInset(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
 export function buildMonitorDeckLayout(width: number, height: number): MonitorDeckMainLayout {
   const safeHeight = Math.max(1, height);
-  const headerInset = Math.max(46, safeHeight * 0.16);
-  const footerInset = Math.max(10, safeHeight * 0.08);
+  const headerInset = clampInset(safeHeight * 0.1, DECK_HEADER_MIN_INSET, DECK_HEADER_MAX_INSET);
+  const footerInset = clampInset(safeHeight * 0.07, DECK_FOOTER_MIN_INSET, DECK_FOOTER_MAX_INSET);
   const deckHeight = Math.max(48, safeHeight - headerInset - footerInset);
+  const separatorY = headerInset + deckHeight * DECK_LANE_SPLIT_RATIO;
+  const trackLaneHeight = deckHeight * DECK_LANE_SPLIT_RATIO;
+  const logLaneHeight = deckHeight - trackLaneHeight;
+  const logBaseY = headerInset + deckHeight;
 
   return {
     headerInset,
     footerInset,
     deckHeight,
-    trackBaseY: headerInset + deckHeight * 0.47,
-    trackAmplitude: Math.max(18, deckHeight * 0.34),
-    logBaseY: headerInset + deckHeight * 0.94,
-    logAmplitude: Math.max(24, deckHeight * 0.38),
-    separatorY: headerInset + deckHeight * 0.52,
+    // Track wave is mirrored around its center, so its amplitude spans the
+    // whole lane (each half consumes 50% of it).
+    trackBaseY: headerInset + trackLaneHeight * 0.5,
+    trackAmplitude: trackLaneHeight * DECK_LANE_FILL_RATIO,
+    // Stream wave grows upward from the lane floor, so its amplitude is the
+    // lane height itself.
+    logBaseY,
+    logAmplitude: logLaneHeight * DECK_LANE_FILL_RATIO,
+    separatorY,
     centerBandHeight: Math.max(2, safeHeight * 0.012),
   };
 }

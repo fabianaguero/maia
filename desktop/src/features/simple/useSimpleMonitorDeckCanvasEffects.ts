@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { renderMonitorDeckCanvas, renderMonitorOverviewCanvas } from "./monitorDeckCanvas";
 import type { WaveformAnomalyMarker } from "./monitorDeckViewModel";
@@ -33,6 +33,28 @@ export function useSimpleMonitorDeckCanvasEffects({
   waveformScale: _waveformScale,
   safeRuntime,
 }: UseSimpleMonitorDeckCanvasEffectsInput): void {
+  // The stage is user-resizable (`resize: vertical`) and flexes with the deck
+  // layout. The canvas backing store is sized in pixels at draw time, so it
+  // must be redrawn whenever the stage box changes or it keeps stale, undersized
+  // dimensions and stops filling its container.
+  const [stageResizeToken, setStageResizeToken] = useState(0);
+
+  useEffect(() => {
+    const stage = waveformStageRef.current;
+    if (!stage || typeof ResizeObserver === "undefined") {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => {
+      setStageResizeToken((token) => token + 1);
+    });
+    observer.observe(stage);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [waveformStageRef]);
+
   useEffect(() => {
     const { overviewPlan } = buildMonitorDeckCanvasEffectsPlans({
       safeRuntime,
@@ -84,6 +106,7 @@ export function useSimpleMonitorDeckCanvasEffects({
     derivedDeckState,
     overviewCanvasRef,
     safeRuntime,
+    stageResizeToken,
     trackWaveProgress,
     trackWaveSamples,
     waveformAnomalies,

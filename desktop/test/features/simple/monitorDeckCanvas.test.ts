@@ -49,9 +49,35 @@ describe("monitorDeckCanvas", () => {
     expect(overview.anomalyBandTop).toBeGreaterThan(overview.trackFloorY);
 
     const deck = buildMonitorDeckLayout(960, 240);
-    expect(deck.headerInset).toBeGreaterThanOrEqual(46);
     expect(deck.logBaseY).toBeGreaterThan(deck.trackBaseY);
     expect(deck.centerBandHeight).toBeGreaterThanOrEqual(2);
+
+    // Insets stay thin so the lanes, not dead space, own the stage.
+    expect(deck.headerInset).toBeLessThanOrEqual(26);
+    expect(deck.footerInset).toBeLessThanOrEqual(18);
+    expect(deck.deckHeight).toBeGreaterThan(240 * 0.8);
+
+    // Track lane is mirrored around trackBaseY and fills its half of the deck.
+    const trackTop = deck.trackBaseY - deck.trackAmplitude * 0.5;
+    const trackBottom = deck.trackBaseY + deck.trackAmplitude * 0.5;
+    expect(trackTop).toBeGreaterThanOrEqual(deck.headerInset);
+    expect(trackBottom).toBeLessThanOrEqual(deck.separatorY + 0.5);
+    expect(deck.trackAmplitude).toBeGreaterThan(deck.deckHeight * 0.45);
+
+    // Stream lane grows upward from the deck floor and fills the rest.
+    expect(deck.logBaseY).toBeCloseTo(240 - deck.footerInset, 5);
+    expect(deck.logBaseY - deck.logAmplitude).toBeGreaterThanOrEqual(deck.separatorY - 0.5);
+    expect(deck.logAmplitude).toBeGreaterThan(deck.deckHeight * 0.4);
+  });
+
+  it("keeps deck lanes filling the stage across very different heights", () => {
+    [120, 240, 520, 760].forEach((height) => {
+      const deck = buildMonitorDeckLayout(960, height);
+      const usedHeight = deck.headerInset + deck.deckHeight + deck.footerInset;
+      expect(usedHeight).toBeCloseTo(Math.max(height, 48 + deck.headerInset + deck.footerInset), 5);
+      expect(deck.headerInset + deck.footerInset).toBeLessThan(height * 0.4);
+      expect(deck.trackAmplitude + deck.logAmplitude).toBeGreaterThan(deck.deckHeight * 0.9);
+    });
   });
 
   it("resolves relative deck positions and visible burst windows", () => {

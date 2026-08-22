@@ -11,9 +11,11 @@ export function buildMonitorDeckCanvasTrackPlan(input: {
   const { headerInset, deckHeight, trackBaseY, trackAmplitude } = layout;
 
   return {
+    // The track wave is mirrored around `trackBaseY`, so its glow bed is
+    // centered on that axis and spans half the amplitude in each direction.
     glowRect: {
       x: 0,
-      y: trackBaseY - trackAmplitude - 10,
+      y: trackBaseY - trackAmplitude * 0.5 - 10,
       width,
       height: trackAmplitude + 20,
     },
