@@ -170,7 +170,7 @@ describe("monitorDeckMainCanvas", () => {
     expect(drawDeckBurstRegions).toHaveBeenCalledTimes(1);
     expect(drawAnomalyWash).toHaveBeenCalledTimes(1);
     expect(drawSelectedMarkerBeam).toHaveBeenCalledTimes(1);
-    expect(drawWaveContour).toHaveBeenCalledTimes(1);
+    expect(drawWaveContour).toHaveBeenCalledTimes(2);
     expect(buildMonitorDeckMainCanvasState).toHaveBeenCalledWith({
       stageWidth: 800,
       stageHeight: 240,

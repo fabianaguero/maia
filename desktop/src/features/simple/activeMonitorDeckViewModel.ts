@@ -77,6 +77,7 @@ export function buildActiveMonitorDeckViewModel(input: {
       t: input.t,
       totalAnomalies: input.totalAnomalies,
       uptimeLabel: input.uptimeLabel,
+      deckBpm: input.deckBpm,
     }),
     deckTrackLine: buildActiveMonitorTrackLine({
       t: input.t,

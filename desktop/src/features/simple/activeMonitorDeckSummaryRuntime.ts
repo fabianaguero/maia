@@ -8,8 +8,22 @@ export function buildActiveMonitorHeaderMetrics(input: {
   t: AppTranslations;
   totalAnomalies: number;
   uptimeLabel: string;
+  deckBpm?: number | null;
 }): MonitorHeaderMetricViewModel[] {
+  const bpmMetric: MonitorHeaderMetricViewModel[] =
+    typeof input.deckBpm === "number" && Number.isFinite(input.deckBpm) && input.deckBpm > 0
+      ? [
+          {
+            key: "bpm",
+            label: input.t.simpleMode.monitor.bpmChip,
+            value: String(Math.round(input.deckBpm)),
+            tone: "accent",
+          },
+        ]
+      : [];
+
   return [
+    ...bpmMetric,
     {
       key: "anomalies",
       label: input.t.simpleMode.monitor.anomalies,
@@ -20,6 +34,7 @@ export function buildActiveMonitorHeaderMetrics(input: {
       key: "uptime",
       label: input.t.simpleMode.monitor.uptime,
       value: input.uptimeLabel,
+      tone: "calm",
     },
   ];
 }

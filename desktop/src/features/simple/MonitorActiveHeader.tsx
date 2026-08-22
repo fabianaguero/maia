@@ -37,6 +37,11 @@ export function MonitorActiveHeader({
         </span>
         <div className="status-indicator">
           <div className="status-indicator__signal">
+            <span className={`deck-live-badge${statusTone === "pending" ? " pending" : ""}`}>
+              {statusTone === "pending"
+                ? t.simpleMode.monitor.deckBadgeCueing
+                : t.simpleMode.monitor.deckBadgeLive}
+            </span>
             <div className={`pulsing-dot ${statusTone === "pending" ? "amber" : "teal"}`} />
             <span className={`status-text${statusTone === "pending" ? " pending" : ""}`}>
               {statusLabel}
@@ -71,16 +76,12 @@ export function MonitorActiveHeader({
                 }
               >
                 <span className="pill-label">{metric.label}</span>
-                <span className={`pill-value${metric.tone === "alert" ? " alert" : ""}`}>
-                  {metric.value}
-                </span>
+                <span className={`pill-value ${metric.tone ?? "default"}`}>{metric.value}</span>
               </button>
             ) : (
               <div key={metric.key} className="metric-pill">
                 <span className="pill-label">{metric.label}</span>
-                <span className={`pill-value${metric.tone === "alert" ? " alert" : ""}`}>
-                  {metric.value}
-                </span>
+                <span className={`pill-value ${metric.tone ?? "default"}`}>{metric.value}</span>
               </div>
             ),
           )}

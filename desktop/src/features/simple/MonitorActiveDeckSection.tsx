@@ -11,6 +11,7 @@ import type {
   buildDeckTimelineMarkers,
 } from "./monitorDeckViewModel";
 import { MonitorDeckHeader } from "./MonitorDeckHeader";
+import { MonitorDeckTransportRow } from "./MonitorDeckTransportRow";
 import { MonitorDeckWavePanel } from "./MonitorDeckWavePanel";
 import { truncateMiddle } from "./monitorDisplay";
 
@@ -56,6 +57,13 @@ export interface MonitorActiveDeckSectionProps {
   onStagePointerDown: (event: PointerEvent<HTMLDivElement>) => void;
   onStageClick: (event: MouseEvent<HTMLDivElement>) => void;
   stageHeightPx: number;
+  audioStatus: AudioContextState;
+  transportStatusLabel: string;
+  transportStatusTone: "live" | "muted";
+  canBookmark: boolean;
+  onTogglePlayback: () => void;
+  onBookmark: () => void;
+  onStop: () => void;
 }
 
 export function MonitorActiveDeckSection(props: MonitorActiveDeckSectionProps) {
@@ -96,6 +104,15 @@ export function MonitorActiveDeckSection(props: MonitorActiveDeckSectionProps) {
           onStagePointerDown={props.onStagePointerDown}
           onStageClick={props.onStageClick}
           stageHeightPx={props.stageHeightPx}
+        />
+        <MonitorDeckTransportRow
+          audioStatus={props.audioStatus}
+          statusLabel={props.transportStatusLabel}
+          statusTone={props.transportStatusTone}
+          canBookmark={props.canBookmark}
+          onTogglePlayback={props.onTogglePlayback}
+          onBookmark={props.onBookmark}
+          onStop={props.onStop}
         />
         <div className="waveform-glow-bg" />
       </div>
