@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install analyzer sidecar build dependencies
+        run: python3 -m pip install -r analyzer/requirements-release.txt
       - name: Install native desktop and audio dependencies
         run: |
           sudo apt-get update
