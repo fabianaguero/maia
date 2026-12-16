@@ -8,7 +8,7 @@ describe("useAppV0ShellState", () => {
     const { result } = renderHook(() => useAppV0ShellState("library"));
 
     expect(result.current.currentSection).toBe("library");
-    expect(result.current.isSidebarCollapsed).toBe(false);
+    expect(result.current.isSidebarCollapsed).toBe(true);
     expect(result.current.isConsoleExpanded).toBe(false);
 
     act(() => {
@@ -18,7 +18,7 @@ describe("useAppV0ShellState", () => {
     });
 
     expect(result.current.currentSection).toBe("connections");
-    expect(result.current.isSidebarCollapsed).toBe(true);
+    expect(result.current.isSidebarCollapsed).toBe(false);
     expect(result.current.isConsoleExpanded).toBe(true);
 
     act(() => {
