@@ -29,7 +29,8 @@ jobs:
           path: analyzer/coverage.xml
 
   desktop-quality:
-    runs-on: ubuntu-latest
+    # shortcut: wdio worker IPC dies with "write EINVAL" on ubuntu-26.04; retry ubuntu-latest after a wdio upgrade
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
