@@ -100,10 +100,34 @@ export function SimpleMonitorActiveView({ ...props }: SimpleMonitorActiveViewPro
     onResumeAudio: props.onResumeAudio,
   });
 
+  // The transport bookmark reuses the deck's anomaly focus: it pins the latest
+  // detected anomaly so the deck marker and the tail scroll to that moment.
+  const latestAnomalyId =
+    [...props.liveLines].reverse().find((line) => line.anomalyId)?.anomalyId ?? null;
+
+  const handleTogglePlayback = () => {
+    if (props.audioContext?.state === "running") {
+      void props.audioContext.suspend();
+      return;
+    }
+    void props.onResumeAudio();
+  };
+
+  const handleBookmark = () => {
+    if (latestAnomalyId) {
+      props.onSelectAnomalyLine(latestAnomalyId);
+    }
+  };
+
   const { headerProps, deckSectionProps, liveTailProps, footerProps } =
     buildSimpleMonitorActiveViewSections({
       t,
       props,
+      transport: {
+        canBookmark: Boolean(latestAnomalyId),
+        onTogglePlayback: handleTogglePlayback,
+        onBookmark: handleBookmark,
+      },
     });
 
   // Find the selected line from liveLines

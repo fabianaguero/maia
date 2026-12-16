@@ -14,11 +14,18 @@ export interface SimpleMonitorActiveViewSections {
   footerProps: MonitorActiveFooterProps;
 }
 
+export interface SimpleMonitorTransportBindings {
+  canBookmark: boolean;
+  onTogglePlayback: () => void;
+  onBookmark: () => void;
+}
+
 export function buildSimpleMonitorActiveViewSections(input: {
   t: AppTranslations;
   props: SimpleMonitorActiveViewProps;
+  transport: SimpleMonitorTransportBindings;
 }): SimpleMonitorActiveViewSections {
-  const { t, props } = input;
+  const { t, props, transport } = input;
   const deckViewModel = buildActiveMonitorDeckViewModel({
     t,
     isConnectingMonitor: props.isConnectingMonitor,
@@ -90,6 +97,13 @@ export function buildSimpleMonitorActiveViewSections(input: {
       onStagePointerDown: props.onStagePointerDown,
       onStageClick: props.onStageClick,
       stageHeightPx: props.stageHeightPx,
+      audioStatus: props.audioStatus,
+      transportStatusLabel: deckViewModel.audioStatusLabel,
+      transportStatusTone: deckViewModel.audioStatusTone,
+      canBookmark: transport.canBookmark,
+      onTogglePlayback: transport.onTogglePlayback,
+      onBookmark: transport.onBookmark,
+      onStop: props.onStop,
     },
     liveTailProps: {
       isConsoleExpanded: props.isConsoleExpanded,

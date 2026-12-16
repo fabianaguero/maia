@@ -43,6 +43,11 @@ describe("activeMonitorDeckViewModel", () => {
     expect(viewModel.streamPhase).toBe("receiving");
     expect(viewModel.headerShowFirstDataWait).toBe(false);
     expect(viewModel.headerMetrics[0]).toMatchObject({
+      key: "bpm",
+      value: "126",
+      tone: "accent",
+    });
+    expect(viewModel.headerMetrics.find((metric) => metric.key === "anomalies")).toMatchObject({
       key: "anomalies",
       value: "12",
       tone: "alert",

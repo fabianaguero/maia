@@ -4,7 +4,7 @@ export interface MonitorHeaderMetricViewModel {
   key: string;
   label: string;
   value: string;
-  tone?: "default" | "alert";
+  tone?: "default" | "alert" | "accent" | "calm";
 }
 
 export interface MonitorLegendItemViewModel {

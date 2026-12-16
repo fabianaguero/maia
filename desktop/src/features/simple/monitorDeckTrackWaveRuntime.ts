@@ -2,6 +2,9 @@ import { drawRekordboxWaveformBars, drawWaveContour } from "./monitorDeckCanvasD
 import type { MonitorDeckMainCanvasState } from "./monitorDeckMainCanvasRuntime";
 import type { buildMonitorDeckCanvasScenePlan } from "./monitorDeckMainCanvasSceneRuntime";
 
+// Mirrored bars consume amplitude in both directions, so each side gets half.
+const MIRRORED_AMPLITUDE_RATIO = 0.5;
+
 export function drawMonitorDeckTrackWave(
   context: CanvasRenderingContext2D,
   state: MonitorDeckMainCanvasState,
@@ -10,6 +13,7 @@ export function drawMonitorDeckTrackWave(
 ): void {
   const { palette, layout, trackWaveSamples } = state;
   const { trackBaseY, trackAmplitude } = layout;
+  const mirroredAmplitude = trackAmplitude * MIRRORED_AMPLITUDE_RATIO;
 
   context.globalAlpha = 0.94;
   drawRekordboxWaveformBars({
@@ -17,11 +21,10 @@ export function drawMonitorDeckTrackWave(
     samples: trackWaveSamples,
     width,
     centerY: trackBaseY,
-    amplitudeScale: trackAmplitude,
+    amplitudeScale: mirroredAmplitude,
     lowColor: palette.trackBottomCool,
     midColor: palette.trackTopMid,
     highColor: palette.trackTopWarm,
-    symmetric: false,
   });
 
   drawWaveContour(
@@ -29,10 +32,20 @@ export function drawMonitorDeckTrackWave(
     trackWaveSamples,
     width,
     trackBaseY,
-    trackAmplitude,
+    mirroredAmplitude,
     palette.contourStroke,
-    1.4,
+    1.2,
     "top",
+  );
+  drawWaveContour(
+    context,
+    trackWaveSamples,
+    width,
+    trackBaseY,
+    mirroredAmplitude,
+    palette.contourStroke,
+    1.2,
+    "bottom",
   );
   context.globalAlpha = 1;
 }

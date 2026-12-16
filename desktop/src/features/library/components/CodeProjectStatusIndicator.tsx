@@ -25,7 +25,7 @@ export function CodeProjectStatusIndicator({
   const statusClass = resolveCodeProjectStatusClass(status);
 
   const title = lastCheckedAt
-    ? `Last checked: ${new Date(lastCheckedAt).toLocaleString()}`
+    ? `Last checked: ${new Date(lastCheckedAt).toLocaleString("en-US")}`
     : undefined;
 
   return (

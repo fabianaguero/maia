@@ -61,11 +61,20 @@ function createProps(): SimpleMonitorActiveViewProps {
 describe("simpleMonitorActiveViewRuntime", () => {
   it("builds section props for the active monitor surface", () => {
     const props = createProps();
-    const sections = buildSimpleMonitorActiveViewSections({ t: en, props });
+    const sections = buildSimpleMonitorActiveViewSections({
+      t: en,
+      props,
+      transport: {
+        canBookmark: true,
+        onTogglePlayback: vi.fn(),
+        onBookmark: vi.fn(),
+      },
+    });
 
     expect(sections.headerProps.monitorSourceTitle).toBe("visits-service");
     expect(sections.headerProps.showFirstDataWait).toBe(true);
-    expect(sections.headerProps.metrics).toHaveLength(2);
+    expect(sections.headerProps.metrics).toHaveLength(3);
+    expect(sections.headerProps.metrics[0]).toMatchObject({ key: "bpm", value: "126" });
     expect(sections.deckSectionProps.deckTrackLine).toContain("Deck Track");
     expect(sections.deckSectionProps.selectedAnomalyId).toBe("anomaly-1");
     expect(sections.liveTailProps.selectedAnomalyId).toBe("anomaly-1");

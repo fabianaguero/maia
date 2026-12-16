@@ -175,7 +175,7 @@ describe("monitorDeckMainCanvasLayers", () => {
     expect(drawPhraseRibbon).not.toHaveBeenCalled();
     expect(drawSingleSidedWaveform).toHaveBeenCalledTimes(1);
     expect(drawRekordboxWaveformBars).toHaveBeenCalledTimes(2);
-    expect(drawWaveContour).toHaveBeenCalledTimes(1);
+    expect(drawWaveContour).toHaveBeenCalledTimes(2);
     expect(context.beginPath).toHaveBeenCalledTimes(1);
     expect(context.stroke).toHaveBeenCalledTimes(1);
     expect(drawQuantizedLogBlocks).not.toHaveBeenCalled();

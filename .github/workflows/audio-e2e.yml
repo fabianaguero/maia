@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: desktop/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install analyzer sidecar build dependencies
+        run: python3 -m pip install -r analyzer/requirements-release.txt
       - name: Install native desktop and audio dependencies
         run: |
           sudo apt-get update

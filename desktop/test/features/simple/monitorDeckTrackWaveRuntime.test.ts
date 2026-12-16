@@ -19,7 +19,7 @@ import { drawMonitorDeckTrackWave } from "../../../src/features/simple/monitorDe
 import type { MonitorDeckMainCanvasState } from "../../../src/features/simple/monitorDeckMainCanvasRuntime";
 
 describe("monitorDeckTrackWaveRuntime", () => {
-  it("draws main wave, gloss pass and contour while restoring composite mode", () => {
+  it("draws mirrored bars and both contours while restoring composite mode", () => {
     const context = {
       globalAlpha: 0,
       globalCompositeOperation: "source-over",
@@ -46,8 +46,7 @@ describe("monitorDeckTrackWaveRuntime", () => {
         samples: state.trackWaveSamples,
         width: 640,
         centerY: 82,
-        amplitudeScale: 28,
-        symmetric: false,
+        amplitudeScale: 14,
       }),
     );
     expect(drawWaveContour).toHaveBeenCalledWith(
@@ -55,12 +54,22 @@ describe("monitorDeckTrackWaveRuntime", () => {
       state.trackWaveSamples,
       640,
       82,
-      28,
+      14,
       "#def",
-      1.4,
+      1.2,
       "top",
     );
-    expect(drawWaveContour).toHaveBeenCalledTimes(1);
+    expect(drawWaveContour).toHaveBeenCalledWith(
+      context,
+      state.trackWaveSamples,
+      640,
+      82,
+      14,
+      "#def",
+      1.2,
+      "bottom",
+    );
+    expect(drawWaveContour).toHaveBeenCalledTimes(2);
     expect(context.globalCompositeOperation).toBe("source-over");
   });
 });

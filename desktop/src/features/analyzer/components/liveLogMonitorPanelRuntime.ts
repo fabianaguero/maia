@@ -23,7 +23,7 @@ export function formatCursor(offset: number | undefined): string {
     return "Tail seed";
   }
 
-  return `${offset.toLocaleString()} B`;
+  return `${offset.toLocaleString("en-US")} B`;
 }
 
 export function formatConfidence(confidence: number): string {
